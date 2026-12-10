@@ -49,7 +49,9 @@ jobs:
 
       - name: Test (native git code on the JVM)
         working-directory: android
-        run: ./gradlew --no-daemon testDebugUnitTest
+        # Only the app's tests: running every project's would also fetch Capacitor's own
+        # test libraries (mockito, org.json) from Maven Central, which can refuse with 429.
+        run: ./gradlew --no-daemon :app:testDebugUnitTest
 
       - name: Copy the web app into the Android project
         run: npx cap sync android
