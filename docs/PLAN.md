@@ -23,7 +23,7 @@ An Android app that shows the vault as Obsidian shows it with the Elma plugins, 
 - Elma Map and Elma Sync are desktop-only, so their logic is rewritten for the phone; Elma Entry's rendering and Elma Map's drawing code are ported, not reinvented.
 
 ## Architecture
-- **Shell:** Capacitor 6 + Vite + TypeScript, one WebView. No framework is needed beyond a small router; Svelte or plain TS components.
+- **Shell:** Capacitor 9 (the current stable release when milestone 1 began; the plan first said 6) + Vite + TypeScript, one WebView. No framework is needed beyond a small router; Svelte or plain TS components.
 - **Storage:** the vault lives in the app's private storage (Capacitor Filesystem).
 - **Git:** isomorphic-git over HTTPS with a fine-grained GitHub token (Contents: read/write and Pull requests: read/write on `elma` only), kept in the Android Keystore. First clone is shallow (depth 1) to avoid the 210 MB history.
 - **Sync:** same contract as Elma Sync: commit local changes as `Vault sync (<date>): …` (marked as from the phone), fetch, rebase, push. On a conflict: abort, keep the local commit, push nothing, and say which files clash; the author or Claude resolves it on the PC.

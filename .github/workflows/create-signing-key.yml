@@ -1,0 +1,94 @@
+# One-off, started by hand (Actions → Create signing key → Run workflow):
+# makes the release keystore on GitHub's runner with the password already in
+# the repository's secrets, and offers it, base64-encoded, as an artifact kept
+# for one day. The author pastes it into the ELMA_KEYSTORE_BASE64 secret and
+# keeps the file as a backup. See docs/SIGNING.md.
+name: Create signing key
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  create:
+    name: Make the release keystore
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check the secrets
+        env:
+          ELMA_KEYSTORE_BASE64: ${{ secrets.ELMA_KEYSTORE_BASE64 }}
+          ELMA_KEYSTORE_PASSWORD: ${{ secrets.ELMA_KEYSTORE_PASSWORD }}
+          ELMA_KEY_ALIAS: ${{ secrets.ELMA_KEY_ALIAS }}
+          ELMA_KEY_PASSWORD: ${{ secrets.ELMA_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ELMA_KEYSTORE_BASE64" ]; then
+            echo "::error title=A key already exists::ELMA_KEYSTORE_BASE64 is already set. Replacing the key would stop releases from updating the installed app, so this workflow refuses. To replace it on purpose, delete that secret first (docs/SIGNING.md)."
+            exit 1
+          fi
+          missing=()
+          for name in ELMA_KEYSTORE_PASSWORD ELMA_KEY_ALIAS ELMA_KEY_PASSWORD; do
+            [ -n "${!name}" ] || missing+=("$name")
+          done
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::error title=Secrets missing::Add these repository secrets first (Settings → Secrets and variables → Actions): ${missing[*]}. See docs/SIGNING.md."
+            exit 1
+          fi
+          if [ "$ELMA_KEY_PASSWORD" != "$ELMA_KEYSTORE_PASSWORD" ]; then
+            echo "::error title=Passwords differ::ELMA_KEY_PASSWORD must be the same as ELMA_KEYSTORE_PASSWORD (a PKCS12 keystore has one password)."
+            exit 1
+          fi
+          if [ ${#ELMA_KEYSTORE_PASSWORD} -lt 12 ]; then
+            echo "::error title=Password too short::Use a password of at least 12 characters for ELMA_KEYSTORE_PASSWORD and ELMA_KEY_PASSWORD."
+            exit 1
+          fi
+          if [[ ! "$ELMA_KEY_ALIAS" =~ ^[A-Za-z0-9._-]+$ ]]; then
+            echo "::error title=Bad alias::ELMA_KEY_ALIAS should be a plain name such as elma (letters, digits, . _ -)."
+            exit 1
+          fi
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Make the keystore
+        env:
+          ELMA_KEYSTORE_PASSWORD: ${{ secrets.ELMA_KEYSTORE_PASSWORD }}
+          ELMA_KEY_ALIAS: ${{ secrets.ELMA_KEY_ALIAS }}
+        run: |
+          keystore="$RUNNER_TEMP/elma-release.keystore"
+          # The password is read from the environment (:env), never put on
+          # the command line or in the log.
+          keytool -genkeypair -noprompt \
+            -keystore "$keystore" -storetype PKCS12 \
+            -storepass:env ELMA_KEYSTORE_PASSWORD -keypass:env ELMA_KEYSTORE_PASSWORD \
+            -alias "$ELMA_KEY_ALIAS" -keyalg RSA -keysize 4096 -validity 10000 \
+            -dname "CN=Elma, O=Elma"
+          base64 -w 0 "$keystore" > elma-release-keystore.base64.txt
+          {
+            echo "### Release keystore made"
+            echo
+            echo "Download **elma-release-keystore.base64.txt** below (kept 1 day), paste its whole contents into the secret \`ELMA_KEYSTORE_BASE64\`, keep the file as a backup, then delete this run. See docs/SIGNING.md."
+            echo
+            echo "Certificate fingerprint, for checking later releases (public, not secret):"
+            echo '```'
+            keytool -list -keystore "$keystore" -storetype PKCS12 \
+              -storepass:env ELMA_KEYSTORE_PASSWORD -alias "$ELMA_KEY_ALIAS" \
+              | grep -i "SHA-256\|SHA256"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          rm -f "$keystore"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: elma-release-keystore.base64.txt
+          archive: false
+          retention-days: 1
+          if-no-files-found: error
+
+      - name: Remove the keystore file
+        if: always()
+        run: rm -f elma-release-keystore.base64.txt "$RUNNER_TEMP/elma-release.keystore"
