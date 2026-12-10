@@ -45,7 +45,7 @@ Folder tree by note type; full-text search; filters by `type`, `continent`, `cul
 Port Elma Entry: infobox grouped by note type, age at death, `image` and `caption` (Google Drive share links turned into direct image URLs, or vault images), `epigraph` and `epigraph-source`, `gallery` grid at the end, `music` in a docked player (vault MP3s natively; YouTube, Spotify, SoundCloud, Apple Music, Drive as embeds).
 
 ### 3. Maps
-Port Elma Map: the five maps and their layers, pinch-zoom and pan, markers from `map-location` (continental) and `world-location` (world), tap a province for its CSV row, period colouring by year (view), ruler in km from `scale`, search and filter markers. **Place on map:** long-press → pick a note → write `map-location` (and an empty `continent`), as "Place note here…" does.
+Port Elma Map: the five maps and their layers, pinch-zoom and pan, markers from `map-location` (continental) and `world-location` (world), tap a province for its CSV row, period colouring by year (view), ruler in km from `scale`, search and filter markers. **Place on map:** long-press → pick a note → write `map-location` (and an empty `continent`), as "Place note here…" does. (Milestone 6 also brought over moving and removing a marker, and "Create province note"; the map opens on the layer and colouring the PC last showed, from the plugin's `data.json`, and then remembers the phone's own.)
 
 ### 4. Questions and drafts
 List every open `- [ ]` question in `Questions/` with its `ANSWER =` field to fill in place; list drafts with their status and a Decision box. Filled answers and decisions are counted on the home screen next to the "Process answers" hand-off.

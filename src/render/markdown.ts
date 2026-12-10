@@ -248,9 +248,11 @@ function createMarkdown() {
     const t: Token = tokens[idx]!;
     if (t.info.trim().split(/\s+/)[0] === "elma-map") {
       const continent = /^continent:\s*(.+)$/m.exec(t.content)?.[1]?.trim() ?? "the world";
+      const note = (env as RenderEnv | undefined)?.note;
+      const open = note ? `<p><a class="elma-button" href="${escapeHtml(`#/map?${new URLSearchParams({ p: note.path })}`)}">Open the map</a></p>` : "";
       return (
         `<div class="elma-map-placeholder"><p class="elma-map-placeholder-title">Map of ${escapeHtml(continent)}</p>` +
-        `<p>The map, its layers and markers open here in milestone 6 (Maps).</p></div>\n`
+        `<p>Layers, markers, provinces and colouring, on the whole screen.</p>${open}</div>\n`
       );
     }
     return defaultFence(tokens, idx, opts, env, self);

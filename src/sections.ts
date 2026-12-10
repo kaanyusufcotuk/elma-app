@@ -19,7 +19,6 @@ export const SECTIONS: readonly Section[] = [
     path: "/maps",
     title: "Maps",
     summary: "The maps of Elma, their layers, markers and provinces.",
-    milestone: 6,
   },
   {
     path: "/questions",
