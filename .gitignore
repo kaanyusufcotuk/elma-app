@@ -11,3 +11,6 @@ android/.gradle/
 android/local.properties
 *.keystore
 *.jks
+*.p12
+*.pfx
+*.keystore.base64*

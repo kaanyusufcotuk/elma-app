@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- The debug build's name on the phone, beside the release app "Elma". -->
+    <string name="app_name">Elma debug</string>
+    <string name="title_activity_main">Elma debug</string>
+</resources>

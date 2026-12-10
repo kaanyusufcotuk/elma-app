@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Elma</string>
+    <string name="title_activity_main">Elma</string>
+    <string name="package_name">com.kaanyusufcotuk.elma</string>
+    <string name="custom_url_scheme">com.kaanyusufcotuk.elma</string>
+</resources>

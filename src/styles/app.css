@@ -1,0 +1,243 @@
+/*
+ * The app's own layout, drawn with the Elma theme's variables
+ * (reference/theme/theme.css): Day on rag paper, Night under the full Moon.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--background-primary);
+  background-image: var(--elma-grain);
+  background-attachment: fixed;
+  color: var(--text-normal);
+  font-family: var(--elma-serif);
+  font-size: 17px;
+  line-height: var(--line-height-normal);
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures;
+}
+
+::selection {
+  background: var(--text-selection);
+}
+
+a {
+  color: var(--link-color);
+  text-decoration: none;
+}
+
+/* ============================================================ Screens */
+.elma-screen {
+  max-width: 640px;
+  margin: 0 auto;
+  padding:
+    calc(28px + env(safe-area-inset-top, 0px))
+    calc(22px + env(safe-area-inset-right, 0px))
+    calc(36px + env(safe-area-inset-bottom, 0px))
+    calc(22px + env(safe-area-inset-left, 0px));
+}
+
+/* ============================================================ Masthead */
+.elma-masthead {
+  text-align: center;
+  padding: 18px 0 20px;
+  margin-bottom: 8px;
+  border-bottom: 3px double var(--elma-rule);
+}
+
+/* The full Moon: always a whole disc, never a phase. */
+.elma-moon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+}
+.theme-light .elma-moon {
+  background: radial-gradient(circle at 50% 50%, #faf7ef 0%, #f3eee2 70%);
+  border: 1px solid #c9bc9f;
+  box-shadow:
+    inset 0 0 0 4px #f3ecdc,
+    inset 0 0 0 5px #ddd2ba;
+}
+.theme-dark .elma-moon {
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(232, 234, 238, 0.34) 0%,
+    rgba(214, 219, 228, 0.26) 58%,
+    rgba(200, 206, 218, 0.2) 70%
+  );
+  box-shadow:
+    0 0 24px 5px rgba(210, 218, 232, 0.09),
+    0 0 70px 24px rgba(210, 218, 232, 0.04);
+}
+
+.elma-title {
+  margin: 0;
+  font-family: var(--elma-display);
+  font-weight: 400;
+  font-size: 2.6em;
+  line-height: 1.1;
+  letter-spacing: 0.32em;
+  /* The spacing trails the last letter; pull it back to centre the word. */
+  margin-right: -0.32em;
+  text-transform: uppercase;
+  color: var(--inline-title-color);
+}
+
+.elma-subtitle {
+  margin: 0.45em 0 0;
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+/* ============================================================ Contents */
+.elma-contents {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.elma-entry {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 16px 6px 16px 4px;
+  border-bottom: 1px solid var(--elma-hairline);
+  color: var(--text-normal);
+  min-height: 56px;
+}
+.elma-entry:active {
+  background: var(--background-modifier-hover);
+}
+.elma-entry:focus-visible {
+  outline: 1px solid var(--background-modifier-border-focus);
+  outline-offset: -1px;
+}
+
+.elma-entry-number {
+  flex: 0 0 2.4em;
+  font-family: var(--elma-display);
+  font-size: 0.8em;
+  letter-spacing: 0.08em;
+  text-align: right;
+  color: var(--text-faint);
+}
+
+.elma-entry-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.elma-entry-title {
+  font-family: var(--elma-display);
+  font-size: 1.02em;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: var(--h2-color);
+}
+
+.elma-entry-summary {
+  font-size: 0.9em;
+  color: var(--text-muted);
+}
+
+/* Ornamental rule: two hairlines and the full Moon between them (theme.css) */
+.elma-ornament {
+  position: relative;
+  overflow: visible;
+  width: 62%;
+  height: 1px;
+  margin: 2.4em auto;
+  border: none;
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    var(--elma-rule) 22%,
+    var(--elma-rule) 44%,
+    transparent 46.5%,
+    transparent 53.5%,
+    var(--elma-rule) 56%,
+    var(--elma-rule) 78%,
+    transparent 100%
+  );
+}
+.elma-ornament::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--elma-moon);
+  border: 1px solid var(--elma-moon-edge);
+  box-shadow: 0 0 7px 1px var(--elma-moon-glow);
+}
+
+.elma-colophon {
+  margin: 0;
+  text-align: center;
+  font-family: var(--elma-type);
+  font-size: 0.78em;
+  color: var(--status-bar-text-color);
+}
+
+/* ============================================================ Section pages */
+.elma-back {
+  display: inline-block;
+  padding: 8px 0;
+  margin-bottom: 12px;
+  font-family: var(--elma-display);
+  font-size: 0.82em;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.elma-page-title {
+  margin: 0 0 0.4em;
+  padding-bottom: 0.3em;
+  border-bottom: 3px double var(--elma-rule);
+  font-family: var(--elma-display);
+  font-weight: 400;
+  font-size: 2.15em;
+  line-height: 1.15;
+  color: var(--inline-title-color);
+}
+
+.elma-lede {
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+/* A callout in the theme's manner: a thin left rule, spaced-capital title */
+.elma-notice {
+  margin-top: 1.6em;
+  padding: 12px 16px 12px 18px;
+  border-left: 2px solid var(--elma-rule-strong);
+  border-radius: 2px;
+  background: var(--background-primary-alt);
+}
+.elma-notice p {
+  margin: 0;
+}
+.elma-notice-title {
+  margin-bottom: 0.3em !important;
+  font-family: var(--elma-display);
+  font-size: 0.82em;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+}

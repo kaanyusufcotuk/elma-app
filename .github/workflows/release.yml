@@ -1,0 +1,118 @@
+# A version tag (v1.2.3): build a release APK signed with the key in the
+# repository's Actions secrets and attach it to a GitHub Release.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Signed release APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The secrets are given only to the steps that need them, never to
+    # npm install scripts or other actions.
+    steps:
+      - name: Check the signing secrets
+        env:
+          ELMA_KEYSTORE_BASE64: ${{ secrets.ELMA_KEYSTORE_BASE64 }}
+          ELMA_KEYSTORE_PASSWORD: ${{ secrets.ELMA_KEYSTORE_PASSWORD }}
+          ELMA_KEY_ALIAS: ${{ secrets.ELMA_KEY_ALIAS }}
+          ELMA_KEY_PASSWORD: ${{ secrets.ELMA_KEY_PASSWORD }}
+        run: |
+          missing=()
+          for name in ELMA_KEYSTORE_BASE64 ELMA_KEYSTORE_PASSWORD ELMA_KEY_ALIAS ELMA_KEY_PASSWORD; do
+            [ -n "${!name}" ] || missing+=("$name")
+          done
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::error title=Signing secrets missing::Add these repository secrets (Settings → Secrets and variables → Actions) before tagging a release: ${missing[*]}. See docs/SIGNING.md."
+            exit 1
+          fi
+
+      - name: Read the version from the tag
+        id: version
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          if [[ ! "$tag" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+            echo "::error title=Bad tag::Release tags look like v1.2.3 (each part 0–99); got '$tag'."
+            exit 1
+          fi
+          major=${BASH_REMATCH[1]} minor=${BASH_REMATCH[2]} patch=${BASH_REMATCH[3]}
+          if [ "$minor" -gt 99 ] || [ "$patch" -gt 99 ]; then
+            echo "::error title=Bad tag::Minor and patch numbers must be 0–99; got '$tag'."
+            exit 1
+          fi
+          echo "name=${tag#v}" >> "$GITHUB_OUTPUT"
+          echo "code=$(( major * 10000 + minor * 100 + patch ))" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Type-check and build the web app
+        run: npm run build
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Copy the web app into the Android project
+        run: npx cap sync android
+
+      - name: Decode the keystore
+        env:
+          ELMA_KEYSTORE_BASE64: ${{ secrets.ELMA_KEYSTORE_BASE64 }}
+        run: |
+          keystore="$RUNNER_TEMP/elma-release.keystore"
+          # Tolerate line breaks pasted into the secret.
+          printf '%s' "$ELMA_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > "$keystore"
+          echo "ELMA_KEYSTORE_FILE=$keystore" >> "$GITHUB_ENV"
+
+      - name: Build the release APK
+        working-directory: android
+        env:
+          ELMA_VERSION_NAME: ${{ steps.version.outputs.name }}
+          ELMA_VERSION_CODE: ${{ steps.version.outputs.code }}
+          ELMA_KEYSTORE_PASSWORD: ${{ secrets.ELMA_KEYSTORE_PASSWORD }}
+          ELMA_KEY_ALIAS: ${{ secrets.ELMA_KEY_ALIAS }}
+          ELMA_KEY_PASSWORD: ${{ secrets.ELMA_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon assembleRelease
+
+      - name: Check the signature
+        id: apk
+        run: |
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          if [ ! -f "$apk" ]; then
+            echo "::error title=No signed APK::Gradle did not produce app-release.apk; check the signing secrets."
+            exit 1
+          fi
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          "$apksigner" verify --print-certs "$apk"
+          name="elma-${{ steps.version.outputs.name }}.apk"
+          mv "$apk" "$name"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - name: Remove the keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/elma-release.keystore"
+
+      - name: Publish the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "${{ steps.apk.outputs.name }}" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Elma ${{ steps.version.outputs.name }}" \
+            --notes "Install: download ${{ steps.apk.outputs.name }} on the phone and open it (see docs/INSTALL.md)." \
+            --verify-tag
