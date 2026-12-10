@@ -1,0 +1,63 @@
+// One note in reading view: its properties, its body as Obsidian renders it,
+// and the notes that link to it.
+import { h, notice, rendered } from "../dom.ts";
+import { headingId, noteHref } from "../links.ts";
+import { renderBody, renderProperties } from "../render/markdown.ts";
+import { vault } from "../state.ts";
+import { typeLabel } from "../vault/index.ts";
+
+/** Back through the WebView history when there is somewhere to go back to. */
+function backButton(): HTMLAnchorElement {
+  const a = h("a", { class: "elma-back", href: "#/browse" }, "← Back");
+  a.addEventListener("click", (e) => {
+    if (history.length > 1) {
+      e.preventDefault();
+      history.back();
+    }
+  });
+  return a;
+}
+
+export async function noteScreen(params: URLSearchParams): Promise<HTMLElement> {
+  const index = await vault();
+  const path = params.get("p") ?? "";
+  const note = index?.byPath(path);
+  const screen = h("main", { class: "elma-screen elma-note" }, backButton());
+  if (!index || !note) {
+    screen.append(notice("Note not found", h("p", {}, `There is no note at ${path || "this address"} in the vault on this phone.`)));
+    return screen;
+  }
+
+  const kind = note.type ? typeLabel(note.type) : note.area || "Vault";
+  screen.append(
+    h("p", { class: "elma-note-kind" }, kind),
+    h("h1", { class: "inline-title" }, note.title),
+  );
+  if (note.error) screen.append(notice("Properties could not be read", h("p", {}, note.error)));
+  const props = renderProperties(note, index);
+  if (props) {
+    const box = h("details", { class: "elma-properties-box" }, h("summary", {}, "Properties"));
+    box.append(rendered("div", "elma-properties-wrap", props));
+    screen.append(box);
+  }
+  screen.append(rendered("div", "markdown-rendered elma-note-body", renderBody(note, index)));
+
+  const backlinks = index.backlinks(note);
+  if (backlinks.length) {
+    screen.append(
+      h(
+        "section",
+        { class: "elma-backlinks" },
+        h("h2", {}, "Linked from"),
+        h(
+          "ul",
+          { class: "elma-note-list" },
+          ...backlinks.map((b) => h("li", {}, h("a", { class: "elma-note-row", href: noteHref(b.path) }, h("span", { class: "elma-note-row-title" }, b.title)))),
+        ),
+      ),
+    );
+  }
+  const heading = params.get("h");
+  if (heading) screen.dataset.scrollTo = headingId(heading);
+  return screen;
+}

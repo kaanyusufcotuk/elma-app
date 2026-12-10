@@ -11,6 +11,9 @@ const config: CapacitorConfig = {
       initialViewportFitValueHint: "cover",
     },
   },
+  // Capacitor's logging prints every plugin call's arguments to logcat; that
+  // would include the GitHub token and whole files, so it stays off.
+  loggingBehavior: "none",
   android: {
     // Vault content never comes from a remote web page.
     allowMixedContent: false,

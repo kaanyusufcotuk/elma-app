@@ -1,0 +1,256 @@
+/*
+ * Reading view. Obsidian's own stylesheet is not in the app, so the base it
+ * gives notes is drawn here from the variables the Elma theme sets
+ * (--h2-font, --callout-*, --table-*…); theme.css adds its touches on top.
+ */
+
+.inline-title {
+  margin: 0;
+  font-family: var(--inline-title-font);
+  font-size: var(--inline-title-size);
+  font-weight: var(--inline-title-weight);
+  line-height: var(--inline-title-line-height);
+  letter-spacing: var(--inline-title-letter-spacing);
+  color: var(--inline-title-color);
+  overflow-wrap: anywhere;
+}
+
+.markdown-rendered {
+  line-height: var(--line-height-normal);
+  overflow-wrap: break-word;
+}
+.markdown-rendered p {
+  margin: 0 0 1em;
+}
+
+.markdown-rendered h1,
+.markdown-rendered h2,
+.markdown-rendered h3,
+.markdown-rendered h4,
+.markdown-rendered h5,
+.markdown-rendered h6 {
+  margin: 1.6em 0 0.6em;
+  scroll-margin-top: calc(16px + env(safe-area-inset-top, 0px));
+}
+.markdown-rendered h1 { font-family: var(--h1-font); font-size: var(--h1-size); font-weight: var(--h1-weight); line-height: var(--h1-line-height); color: var(--h1-color); }
+.markdown-rendered h2 { font-family: var(--h2-font); font-size: var(--h2-size); font-weight: var(--h2-weight); line-height: var(--h2-line-height); letter-spacing: var(--h2-letter-spacing); color: var(--h2-color); }
+.markdown-rendered h3 { font-family: var(--h3-font); font-size: var(--h3-size); font-weight: var(--h3-weight); font-style: var(--h3-style); line-height: var(--h3-line-height); color: var(--h3-color); }
+.markdown-rendered h4 { font-family: var(--h4-font); font-size: var(--h4-size); font-weight: var(--h4-weight); letter-spacing: var(--h4-letter-spacing); color: var(--h4-color); }
+.markdown-rendered h5 { font-family: var(--h5-font); font-size: var(--h5-size); font-weight: var(--h5-weight); color: var(--h5-color); }
+.markdown-rendered h6 { font-family: var(--h6-font); font-size: var(--h6-size); font-weight: var(--h6-weight); font-style: var(--h6-style); color: var(--h6-color); }
+.markdown-rendered > :first-child { margin-top: 0; }
+
+.markdown-rendered a { color: var(--link-color); }
+.markdown-rendered a.is-unresolved {
+  color: var(--link-unresolved-color);
+  text-decoration-color: var(--link-unresolved-decoration-color);
+}
+.markdown-rendered a.external-link { color: var(--link-external-color); }
+
+.markdown-rendered blockquote {
+  border-left: var(--blockquote-border-thickness) solid var(--blockquote-border-color);
+  font-style: var(--blockquote-font-style);
+  color: var(--blockquote-color);
+}
+
+.markdown-rendered ul,
+.markdown-rendered ol {
+  padding-left: 1.4em;
+  margin: 0 0 1em;
+}
+.markdown-rendered li { margin: 0.25em 0; }
+.markdown-rendered li::marker { color: var(--list-marker-color, var(--text-faint)); }
+.markdown-rendered .task-list-item { list-style: none; margin-left: -1.3em; }
+.markdown-rendered .task-list-item-checkbox {
+  accent-color: var(--checkbox-color);
+  margin: 0 0.45em 0 0;
+  vertical-align: -0.1em;
+}
+.markdown-rendered .task-list-item.is-checked { text-decoration: var(--checklist-done-decoration); }
+
+.markdown-rendered code {
+  font-family: var(--elma-type);
+  font-size: 0.88em;
+  padding: 0.05em 0.3em;
+  border-radius: 2px;
+  background: var(--background-primary-alt);
+}
+.markdown-rendered pre {
+  overflow-x: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--elma-hairline);
+  background: var(--background-primary-alt);
+}
+.markdown-rendered pre code { border: none; padding: 0; background: none; }
+
+.markdown-rendered mark {
+  background-color: var(--text-highlight-bg);
+  color: inherit;
+}
+
+/* Wide tables scroll sideways inside the page; the page itself never does. */
+.markdown-rendered table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  font-size: var(--table-text-size);
+}
+.markdown-rendered table th,
+.markdown-rendered table td {
+  min-width: 6.5em;
+  overflow-wrap: normal;
+}
+.markdown-rendered table td:last-child { min-width: 12em; }
+.markdown-rendered table th { background: var(--table-header-background); }
+.markdown-rendered table tbody tr:nth-child(even) { background: var(--table-row-alt-background); }
+
+.markdown-rendered img {
+  max-width: 100%;
+  height: auto;
+}
+.markdown-rendered .media-embed audio { width: 100%; }
+.markdown-rendered .internal-embed.is-unresolved {
+  color: var(--link-unresolved-color);
+  font-style: italic;
+}
+
+/* An embedded note: framed like a quotation from another entry. */
+.markdown-rendered .markdown-embed {
+  margin: 1.2em 0;
+  padding: 4px 0 4px 16px;
+  border-left: 2px solid var(--elma-rule);
+}
+.markdown-rendered .markdown-embed-title {
+  font-family: var(--elma-display);
+  font-size: 0.8em;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 0.4em;
+}
+.markdown-rendered .markdown-embed-content h2 { font-size: 0.95em; }
+
+/* Callouts: a thin left rule, spaced-capital title (theme.css sets the type). */
+.callout {
+  --callout-color: 125, 47, 34;
+  margin: 1.4em 0;
+  padding: var(--callout-padding);
+  border-style: solid;
+  border-width: var(--callout-border-width);
+  border-color: rgba(var(--callout-color), var(--callout-border-opacity));
+  border-radius: var(--callout-radius);
+  background-color: rgba(var(--callout-color), 0.06);
+}
+.callout[data-callout="info"],
+.callout[data-callout="note"],
+.callout[data-callout="abstract"],
+.callout[data-callout="summary"] { --callout-color: 74, 96, 122; }
+.callout[data-callout="tip"],
+.callout[data-callout="success"],
+.callout[data-callout="check"] { --callout-color: 78, 110, 74; }
+.callout[data-callout="warning"],
+.callout[data-callout="caution"],
+.callout[data-callout="question"] { --callout-color: 158, 108, 38; }
+.callout-title {
+  display: flex;
+  gap: 6px;
+  font-size: var(--callout-title-size);
+  font-weight: var(--callout-title-weight);
+  color: rgb(var(--callout-color));
+}
+.callout-content { margin-top: 0.5em; }
+.callout-content > :last-child { margin-bottom: 0; }
+.theme-dark .callout { background-color: rgba(var(--callout-color), 0.12); }
+.theme-dark .callout-title { filter: brightness(1.6); }
+
+/* The elma-map block until the Maps milestone. */
+.elma-map-placeholder {
+  margin: 1.4em 0;
+  padding: 22px 18px;
+  text-align: center;
+  border: 1px dashed var(--elma-rule);
+  background: var(--background-primary-alt);
+  color: var(--text-muted);
+  font-style: italic;
+}
+.elma-map-placeholder p { margin: 0; }
+.elma-map-placeholder-title {
+  margin-bottom: 0.4em !important;
+  font-family: var(--elma-display);
+  font-style: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--h2-color);
+}
+
+/* ============================================================ Note screen */
+.elma-note-kind {
+  margin: 0 0 0.3em;
+  font-family: var(--elma-display);
+  font-size: 0.76em;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--text-muted);
+}
+
+/* Properties, as Obsidian's catalogue card (milestone 3 brings the infobox). */
+.elma-properties-box {
+  padding: 8px 14px;
+  margin: 0 0 1.6em;
+  background-color: var(--background-primary-alt);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 2px;
+  box-shadow: inset 0 3px 0 -2px var(--elma-rule);
+}
+.elma-properties-box > summary {
+  padding: 6px 0;
+  font-family: var(--elma-display);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.74em;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.elma-properties {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9em;
+  margin-bottom: 4px;
+}
+.elma-properties th {
+  width: 34%;
+  padding: 5px 10px 5px 0;
+  text-align: left;
+  vertical-align: top;
+  font-family: var(--metadata-label-font);
+  font-size: var(--metadata-label-font-size);
+  font-weight: 400;
+  color: var(--metadata-label-text-color);
+  overflow-wrap: anywhere;
+}
+.elma-properties td {
+  padding: 4px 0;
+  vertical-align: top;
+  font-family: var(--metadata-input-font);
+  overflow-wrap: anywhere;
+}
+.elma-property-value { display: block; }
+.elma-properties a.is-unresolved {
+  color: var(--link-unresolved-color);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.elma-backlinks {
+  margin-top: 2.4em;
+  border-top: 3px double var(--elma-rule);
+  padding-top: 0.6em;
+}
+.elma-backlinks h2 {
+  margin: 0.6em 0 0.4em;
+  font-family: var(--h2-font);
+  font-size: var(--h2-size);
+  font-weight: 400;
+  letter-spacing: var(--h2-letter-spacing);
+  text-transform: uppercase;
+  color: var(--h2-color);
+}
