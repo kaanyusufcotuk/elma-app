@@ -76,17 +76,29 @@ export function onProgress(fn: (p: NativeProgress) => void): Promise<{ remove: (
 }
 
 /** The first, shallow clone (native, streamed to storage), then the commit identity. */
+/** Runs a long step with the screen kept on (Android may pause an app whose screen went off). */
+async function awake<T>(run: () => Promise<T>): Promise<T> {
+  await ElmaNative.keepAwake({ on: true }).catch(() => undefined);
+  try {
+    return await run();
+  } finally {
+    await ElmaNative.keepAwake({ on: false }).catch(() => undefined);
+  }
+}
+
 export async function cloneVault(): Promise<{ files: number }> {
   const who = await account();
-  const res = await ElmaNative.clone({ url: REPO_URL, branch: BRANCH, dir: VAULT_DIR });
-  await setIdentity(gitContext(), who.identity);
-  return { files: res.files };
+  return awake(async () => {
+    const res = await ElmaNative.clone({ url: REPO_URL, branch: BRANCH, dir: VAULT_DIR });
+    await setIdentity(gitContext(), who.identity);
+    return { files: res.files };
+  });
 }
 
 export async function syncNow(): Promise<SyncResult> {
   const ctx = gitContext();
   if (!(await identity(ctx))) await setIdentity(ctx, (await account()).identity);
-  return sync(ctx);
+  return awake(() => sync(ctx));
 }
 
 export async function removeVault(): Promise<void> {

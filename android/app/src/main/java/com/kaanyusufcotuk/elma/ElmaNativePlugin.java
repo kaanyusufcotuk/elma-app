@@ -58,13 +58,35 @@ public class ElmaNativePlugin extends Plugin {
     }
 
     private Progress progress(String operation) {
-        return (phase, done, total) -> {
-            JSObject p = new JSObject();
-            p.put("operation", operation);
-            p.put("phase", phase);
-            p.put("done", done);
-            p.put("total", total);
-            notifyListeners("progress", p);
+        return new Progress() {
+            /** Download progress comes per 64 KB packet; the screen needs a few updates a second. */
+            private long last;
+            private String lastPhase = "";
+
+            @Override
+            public void update(String phase, long done, long total) {
+                long now = System.currentTimeMillis();
+                if (phase.equals(lastPhase) && now - last < 200 && (total == 0 || done < total)) return;
+                last = now;
+                lastPhase = phase;
+                JSObject p = new JSObject();
+                p.put("operation", operation);
+                p.put("phase", phase);
+                p.put("done", done);
+                p.put("total", total);
+                notifyListeners("progress", p);
+            }
+
+            @Override
+            public void message(String text) {
+                JSObject p = new JSObject();
+                p.put("operation", operation);
+                p.put("phase", "server");
+                p.put("message", text);
+                p.put("done", 0);
+                p.put("total", 0);
+                notifyListeners("progress", p);
+            }
         };
     }
 
@@ -250,6 +272,17 @@ public class ElmaNativePlugin extends Plugin {
             } catch (Exception e) {
                 fail(call, e);
             }
+        });
+    }
+
+    /** Keeps the screen on while a clone or sync runs, so Android does not pause the app mid-download. */
+    @PluginMethod
+    public void keepAwake(PluginCall call) {
+        boolean on = call.getBoolean("on", false);
+        getActivity().runOnUiThread(() -> {
+            if (on) getActivity().getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            else getActivity().getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            call.resolve();
         });
     }
 

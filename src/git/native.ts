@@ -9,6 +9,8 @@ export interface NativeProgress {
   done: number;
   /** 0 when unknown */
   total: number;
+  /** For phase "server": a line of GitHub's own progress ("Counting objects: 45% (100/220)"). */
+  message?: string;
 }
 
 export interface NativeResponse {
@@ -38,6 +40,7 @@ export interface ElmaNativePlugin {
   }): Promise<NativeResponse>;
   clone(o: { url: string; branch: string; dir: string }): Promise<{ head: string; files: number }>;
   explodePacks(o: { gitdir: string }): Promise<{ packs: number }>;
+  keepAwake(o: { on: boolean }): Promise<void>;
   share(o: { text: string; title?: string }): Promise<{ target: "claude" | "chooser" }>;
   setToken(o: { token: string }): Promise<void>;
   hasToken(): Promise<{ value: boolean }>;

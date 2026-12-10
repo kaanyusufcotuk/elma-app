@@ -135,6 +135,26 @@ public class ShallowCloneTest {
     }
 
     @Test
+    public void passesOnTheServersProgressAndNamesEachStep() throws IOException {
+        java.util.List<String> phases = new java.util.ArrayList<>();
+        java.util.List<String> messages = new java.util.ArrayList<>();
+        Progress p = new Progress() {
+            @Override
+            public void update(String phase, long done, long total) {
+                if (phases.isEmpty() || !phases.get(phases.size() - 1).equals(phase)) phases.add(phase);
+            }
+
+            @Override
+            public void message(String text) {
+                messages.add(text);
+            }
+        };
+        new ShallowClone(gitTransport, p).cloneInto(remote.getPath(), "main", new File(tmp.getRoot(), "vault"));
+        assertEquals(java.util.List.of("connecting", "requesting", "downloading", "unpacking", "writing"), phases);
+        assertTrue(String.join("|", messages), messages.stream().anyMatch(m -> m.startsWith("Enumerating objects") || m.startsWith("Counting objects")));
+    }
+
+    @Test
     public void explodesAFetchedPackWithDeltas() throws IOException {
         File work = new File(tmp.getRoot(), "full");
         run(null, "git", "clone", "-q", remote.getPath(), work.getPath());

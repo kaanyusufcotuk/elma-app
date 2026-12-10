@@ -4,6 +4,7 @@ import { h, notice } from "../dom.ts";
 import { BRANCH, NEW_TOKEN_URL, REPO } from "../config.ts";
 import { isNative, type NativeProgress } from "../git/native.ts";
 import { lastSync, reloadVault, setLastSync, vaultExists, type LastSync } from "../state.ts";
+import { cloneLogText, endCloneLog, logLine, readCloneLog, startCloneLog, type CloneLog } from "../git/clone-log.ts";
 
 type Service = typeof import("../git/service.ts");
 const service = (): Promise<Service> => import("../git/service.ts");
@@ -13,11 +14,13 @@ const MB = (n: number): string => `${(n / 1048576).toFixed(1)} MB`;
 function describeProgress(p: NativeProgress): { text: string; ratio: number | null } {
   switch (p.phase) {
     case "connecting":
-      return { text: "Connecting to GitHub…", ratio: null };
+      return { text: "Connecting to GitHub: reading the repository's branches…", ratio: null };
+    case "requesting":
+      return { text: "Asking GitHub for the vault; GitHub prepares it first…", ratio: null };
     case "downloading":
       return { text: `Downloading the vault: ${MB(p.done)}${p.total > 0 ? ` of ${MB(p.total)}` : ""}`, ratio: p.total > 0 ? p.done / p.total : null };
     case "unpacking":
-      return { text: `Unpacking: ${p.done} of ${p.total} objects`, ratio: p.total ? p.done / p.total : null };
+      return { text: p.total ? `Unpacking: ${p.done} of ${p.total} objects` : "Unpacking…", ratio: p.total ? p.done / p.total : null };
     case "writing":
       return { text: `Writing files: ${p.done}`, ratio: null };
     default:
@@ -25,16 +28,46 @@ function describeProgress(p: NativeProgress): { text: string; ratio: number | nu
   }
 }
 
-function progressView(): { el: HTMLElement; set: (text: string, ratio?: number | null) => void } {
+/** The clone log, to read and copy (also after a clone that did not finish). */
+function cloneLogView(log: CloneLog, open = false): HTMLElement {
+  const text = cloneLogText(log);
+  const copy = h("button", { type: "button", class: "elma-link-button" }, "Copy the log");
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      copy.textContent = "Copied";
+    } catch {
+      copy.textContent = "Copy failed: select the text";
+    }
+  });
+  return h("details", { class: "elma-handoff-request", open }, h("summary", {}, "Clone log"), h("pre", { class: "elma-clone-log" }, text), copy);
+}
+
+function progressView(): { el: HTMLElement; set: (text: string, ratio?: number | null) => void; detail: (text: string) => void; stop: () => void } {
   const bar = h("progress", { class: "elma-progress" });
   const text = h("p", { class: "elma-progress-text", role: "status", "aria-live": "polite" }, "");
+  const detail = h("p", { class: "elma-progress-text is-detail" }, "");
+  // Seconds in the current step, so a slow step is told from a stuck one.
+  let since = Date.now();
+  let label = "";
+  const tick = (): void => {
+    const s = Math.round((Date.now() - since) / 1000);
+    text.textContent = s >= 3 ? `${label} (${s} s)` : label;
+  };
+  const timer = window.setInterval(tick, 1000);
   return {
-    el: h("div", { class: "elma-progress-box" }, bar, text),
+    el: h("div", { class: "elma-progress-box" }, bar, text, detail),
     set: (t, ratio) => {
-      text.textContent = t;
+      if (t.replace(/:.*$/, "") !== label.replace(/:.*$/, "")) since = Date.now();
+      label = t;
+      tick();
       if (ratio === null || ratio === undefined) bar.removeAttribute("value");
       else bar.value = Math.max(0, Math.min(1, ratio));
     },
+    detail: (t) => {
+      detail.textContent = t;
+    },
+    stop: () => window.clearInterval(timer),
   };
 }
 
@@ -158,23 +191,48 @@ export async function syncScreen(): Promise<HTMLElement> {
       start.addEventListener("click", async () => {
         start.disabled = true;
         out.replaceChildren(progress.el);
+        progress.set("Starting…");
+        startCloneLog();
+        let lastPhase = "";
         const listener = await svc!.onProgress((p) => {
           if (p.operation !== "clone") return;
+          if (p.phase === "server") {
+            progress.detail(`GitHub: ${p.message ?? ""}`);
+            logLine(`GitHub: ${p.message ?? ""}`, true);
+            return;
+          }
           const d = describeProgress(p);
           progress.set(d.text, d.ratio);
+          if (p.phase !== lastPhase) {
+            lastPhase = p.phase;
+            logLine(d.text);
+          }
         });
         try {
           const res = await svc!.cloneVault();
+          endCloneLog(true, `Done: ${res.files} files.`);
           setLastSync({ at: new Date().toISOString(), ok: true, message: `Cloned the vault: ${res.files} files.` });
           reloadVault();
           await draw();
         } catch (e) {
-          out.replaceChildren(notice("Clone failed", h("p", {}, (e as Error).message), h("p", {}, "Nothing was kept; try again.")));
+          endCloneLog(false, `Failed: ${(e as Error).message}`);
+          out.replaceChildren(notice("Clone failed", h("p", {}, (e as Error).message), h("p", {}, "Nothing was kept; try again.")), cloneLogView(readCloneLog()!, true));
           start.disabled = false;
         } finally {
+          progress.stop();
           await listener.remove();
         }
       });
+      // A clone that was running when the app closed (or crashed) left its log.
+      const previous = readCloneLog();
+      if (previous?.state === "running") {
+        out.append(
+          notice("The last clone did not finish", h("p", {}, `It stopped at: ${previous.lines[previous.lines.length - 1]?.slice(10) ?? "the start"}. The app may have been closed or run out of memory.`)),
+          cloneLogView(previous),
+        );
+      } else if (previous?.state === "failed") {
+        out.append(cloneLogView(previous));
+      }
       body.append(
         who,
         h("p", {}, `The vault is not on this phone yet. Cloning downloads ${REPO} (branch ${BRANCH}) without its history: about 150 MB, mostly map images. Use Wi-Fi.`),
