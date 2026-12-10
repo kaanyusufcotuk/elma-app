@@ -61,8 +61,8 @@ function results(index: VaultIndex, query: string, f: Filters): HTMLElement {
     ...groups.map((g) =>
       h(
         "details",
-        { class: "elma-group", open: filtered || groups.length <= 3 },
-        h("summary", {}, h("span", { class: "elma-group-title" }, g.title), h("span", { class: "elma-group-count" }, String(g.notes.length))),
+        { class: "elma-type-group", open: filtered || groups.length <= 3 },
+        h("summary", {}, h("span", { class: "elma-type-group-title" }, g.title), h("span", { class: "elma-type-group-count" }, String(g.notes.length))),
         h("ul", { class: "elma-note-list" }, ...g.notes.map((n) => noteRow(n))),
       ),
     ),

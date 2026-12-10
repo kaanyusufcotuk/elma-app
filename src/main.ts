@@ -4,6 +4,7 @@ import "./polyfill.ts";
 import "../reference/theme/theme.css";
 import "./styles/app.css";
 import "./styles/note.css";
+import "./styles/entry.css";
 
 import { Router } from "./router.ts";
 import { followSystemTheme } from "./theme.ts";
