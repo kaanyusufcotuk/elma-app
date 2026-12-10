@@ -806,3 +806,14 @@ a.elma-button.is-primary { color: var(--background-primary); }
 }
 .elma-conflict-actions { margin-top: 1em; }
 .elma-conflict-actions > p { font-size: 0.9em; color: var(--text-muted); }
+.elma-progress-text.is-detail { color: var(--text-faint); min-height: 1.2em; overflow-wrap: anywhere; }
+.elma-clone-log {
+  max-height: 40vh;
+  overflow: auto;
+  padding: 8px;
+  font-family: var(--elma-type);
+  font-size: 0.72em;
+  white-space: pre-wrap;
+  background: var(--background-primary-alt);
+  border: 1px solid var(--elma-hairline);
+}

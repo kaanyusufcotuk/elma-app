@@ -6,4 +6,7 @@ public interface Progress {
 
     /** @param total 0 when unknown */
     void update(String phase, long done, long total);
+
+    /** A line of GitHub's own progress ("Counting objects: 45% (100/220)"), shown as it comes. */
+    default void message(String text) {}
 }

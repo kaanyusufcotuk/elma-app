@@ -54,7 +54,12 @@ public final class HttpTransport implements Transport {
     }
 
     private static InputStream checked(HttpURLConnection c) throws IOException {
-        int status = c.getResponseCode();
+        int status;
+        try {
+            status = c.getResponseCode();
+        } catch (java.net.SocketTimeoutException e) {
+            throw new IOException("GitHub did not answer for 2 minutes. Check the connection (Wi-Fi) and try again.", e);
+        }
         if (status == 401 || status == 403) {
             throw new IOException("GitHub refused the token (HTTP " + status + "). Check that it is valid and can read the repository.");
         }

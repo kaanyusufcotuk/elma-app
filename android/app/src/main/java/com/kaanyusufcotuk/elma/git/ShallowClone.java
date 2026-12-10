@@ -51,9 +51,12 @@ public final class ShallowClone {
 
         progress.update("connecting", 0, 0);
         String head = findBranch(repoUrl, branch);
+        // GitHub now builds the pack; for the vault's images that can take a while, and its
+        // own progress lines (band 2) say how far it is.
+        progress.update("requesting", 0, 0);
 
         ByteArrayOutputStream req = new ByteArrayOutputStream();
-        PktLine.write(req, "want " + head + " side-band-64k ofs-delta no-progress agent=elma-app\n");
+        PktLine.write(req, "want " + head + " side-band-64k ofs-delta agent=elma-app\n");
         PktLine.write(req, "deepen 1\n");
         PktLine.flush(req);
         PktLine.write(req, "done\n");
@@ -61,36 +64,12 @@ public final class ShallowClone {
         File pack = new File(objectsDir, "pack/incoming.pack");
         List<String> shallow = new ArrayList<>();
         try (InputStream in = new BufferedInputStream(transport.uploadPack(repoUrl, req.toByteArray()), 65536)) {
-            // Shallow section, then NAK, then the side-band stream.
-            while (true) {
-                byte[] pkt = PktLine.read(in);
-                if (pkt == null) throw new IOException("The server closed the connection before sending the vault");
-                if (pkt == PktLine.FLUSH) continue;
-                String line = PktLine.text(pkt);
-                if (line.startsWith("shallow ")) shallow.add(line.substring(8).trim());
-                else if (line.startsWith("unshallow ")) continue;
-                else if (line.startsWith("NAK") || line.startsWith("ACK")) break;
-                else if (line.startsWith("ERR ")) throw new IOException("GitHub: " + line.substring(4));
-                else throw new IOException("Unexpected reply from the server: " + line);
-            }
-            long received = 0;
-            try (OutputStream out = new FileOutputStream(pack)) {
-                while (true) {
-                    byte[] pkt = PktLine.read(in);
-                    if (pkt == null || pkt == PktLine.FLUSH) break;
-                    if (pkt.length == 0) continue;
-                    int band = pkt[0];
-                    if (band == 1) {
-                        out.write(pkt, 1, pkt.length - 1);
-                        received += pkt.length - 1;
-                        progress.update("downloading", received, 0);
-                    } else if (band == 3) {
-                        throw new IOException("GitHub: " + new String(pkt, 1, pkt.length - 1, StandardCharsets.UTF_8).trim());
-                    }
-                }
-            }
+            readPack(in, pack, shallow);
+        } catch (java.net.SocketTimeoutException e) {
+            throw new IOException("GitHub sent nothing for 2 minutes. Check the connection (Wi-Fi) and try again.", e);
         }
 
+        progress.update("unpacking", 0, 0);
         new PackExploder(new GitObjects(objectsDir), progress).explode(pack);
         if (!pack.delete()) throw new IOException("Cannot delete " + pack);
 
@@ -121,6 +100,43 @@ public final class ShallowClone {
             "\tremote = origin\n" +
             "\tmerge = refs/heads/" + branch + "\n");
         return new Result(head, shallow, entries.size());
+    }
+
+    /** The upload-pack reply: shallow lines, NAK, then the side-band stream (pack on band 1, progress on 2, errors on 3). */
+    private void readPack(InputStream in, File pack, List<String> shallow) throws IOException {
+        while (true) {
+            byte[] pkt = PktLine.read(in);
+            if (pkt == null) throw new IOException("The server closed the connection before sending the vault");
+            if (pkt == PktLine.FLUSH) continue;
+            String line = PktLine.text(pkt);
+            if (line.startsWith("shallow ")) shallow.add(line.substring(8).trim());
+            else if (line.startsWith("unshallow ")) continue;
+            else if (line.startsWith("NAK") || line.startsWith("ACK")) break;
+            else if (line.startsWith("ERR ")) throw new IOException("GitHub: " + line.substring(4));
+            else throw new IOException("Unexpected reply from the server: " + line);
+        }
+        long received = 0;
+        try (OutputStream out = new FileOutputStream(pack)) {
+            while (true) {
+                byte[] pkt = PktLine.read(in);
+                if (pkt == null || pkt == PktLine.FLUSH) break;
+                if (pkt.length == 0) continue;
+                int band = pkt[0];
+                if (band == 1) {
+                    out.write(pkt, 1, pkt.length - 1);
+                    received += pkt.length - 1;
+                    progress.update("downloading", received, 0);
+                } else if (band == 2) {
+                    String text = new String(pkt, 1, pkt.length - 1, StandardCharsets.UTF_8);
+                    // Progress lines end with \r while they update and \n when done.
+                    for (String line : text.split("[\r\n]+")) {
+                        if (!line.trim().isEmpty()) progress.message(line.trim());
+                    }
+                } else if (band == 3) {
+                    throw new IOException("GitHub: " + new String(pkt, 1, pkt.length - 1, StandardCharsets.UTF_8).trim());
+                }
+            }
+        }
     }
 
     private String findBranch(String repoUrl, String branch) throws IOException {
