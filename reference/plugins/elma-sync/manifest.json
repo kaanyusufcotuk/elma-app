@@ -1,0 +1,9 @@
+{
+  "id": "elma-sync",
+  "name": "Elma Sync",
+  "version": "2.0.0",
+  "minAppVersion": "1.4.0",
+  "description": "Syncs the Elma vault with its GitHub repository in one click: commits local changes, pulls remote ones, then pushes.",
+  "author": "Elma",
+  "isDesktopOnly": true
+}

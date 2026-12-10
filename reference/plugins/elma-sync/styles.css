@@ -1,0 +1,2 @@
+.elma-sync-spinning svg { animation: elma-sync-spin 1s linear infinite; }
+@keyframes elma-sync-spin { to { transform: rotate(360deg); } }

@@ -1,0 +1,132 @@
+{
+  "data_version": 2,
+  "command_timeout": 5,
+  "templates_folder": "Templates",
+  "templates_pairs": [],
+  "trigger_on_file_creation_mode": "folder",
+  "auto_jump_to_cursor": true,
+  "jump_to_cursor_after_file_name": false,
+  "shell_path": "",
+  "user_scripts_folder": "",
+  "folder_templates": [
+    {
+      "folder": "Canon/People",
+      "template": "Templates/Person.md"
+    },
+    {
+      "folder": "Canon/Cultures",
+      "template": "Templates/Culture.md"
+    },
+    {
+      "folder": "Canon/Cities",
+      "template": "Templates/City.md"
+    },
+    {
+      "folder": "Canon/States",
+      "template": "Templates/State.md"
+    },
+    {
+      "folder": "Canon/Regions",
+      "template": "Templates/Region.md"
+    },
+    {
+      "folder": "Canon/Institutions",
+      "template": "Templates/Institution.md"
+    },
+    {
+      "folder": "Canon/Events",
+      "template": "Templates/Event.md"
+    },
+    {
+      "folder": "Canon/Wars",
+      "template": "Templates/War.md"
+    },
+    {
+      "folder": "Canon/Beliefs",
+      "template": "Templates/Belief.md"
+    },
+    {
+      "folder": "Canon/Deities",
+      "template": "Templates/Deity.md"
+    },
+    {
+      "folder": "Canon/Magic",
+      "template": "Templates/Magic.md"
+    },
+    {
+      "folder": "Canon/Technology",
+      "template": "Templates/Technology.md"
+    },
+    {
+      "folder": "Canon/Documents",
+      "template": "Templates/Document.md"
+    },
+    {
+      "folder": "Drafts",
+      "template": "Templates/Draft.md"
+    },
+    {
+      "folder": "Questions",
+      "template": "Templates/Questions.md"
+    },
+    {
+      "folder": "Canon/Objects",
+      "template": "Templates/Object.md"
+    },
+    {
+      "folder": "Canon/Families",
+      "template": "Templates/Family.md"
+    },
+    {
+      "folder": "Canon/States/Offices",
+      "template": "Templates/Office.md"
+    },
+    {
+      "folder": "Canon/Institutions/Offices",
+      "template": "Templates/Office.md"
+    },
+    {
+      "folder": "Canon/Beliefs/Offices",
+      "template": "Templates/Office.md"
+    },
+    {
+      "folder": "Canon/Occupations",
+      "template": "Templates/Occupation.md"
+    },
+    {
+      "folder": "Canon/Places",
+      "template": "Templates/Place.md"
+    },
+    {
+      "folder": "Canon/Beings",
+      "template": "Templates/Being.md"
+    },
+    {
+      "folder": "Canon/Concepts",
+      "template": "Templates/Concept.md"
+    },
+    {
+      "folder": "Canon/Languages",
+      "template": "Templates/Language.md"
+    },
+    {
+      "folder": "Canon/Moods",
+      "template": "Templates/Moods.md"
+    },
+    {
+      "folder": "Canon/True Canon",
+      "template": "Templates/True Canon.md"
+    },
+    {
+      "folder": "Research",
+      "template": "Templates/Research.md"
+    }
+  ],
+  "file_templates": [],
+  "syntax_highlighting": true,
+  "syntax_highlighting_mobile": false,
+  "enabled_templates_hotkeys": [],
+  "startup_templates": [],
+  "intellisense_render": "1",
+  "ignore_folders_on_creation": []
+}

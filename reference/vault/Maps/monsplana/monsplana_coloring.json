@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "layers": {
+    "States": {
+      "groups": {
+        "g1": {
+          "name": "Sparvagna",
+          "colour": "#74281a"
+        }
+      },
+      "periods": {
+        "893": {
+          "120": "g1",
+          "158": "g1",
+          "159": "g1",
+          "164": "g1",
+          "186": "g1",
+          "192": "g1",
+          "201": "g1"
+        }
+      }
+    },
+    "Cultures": {
+      "groups": {},
+      "periods": {}
+    },
+    "Denominations": {
+      "groups": {},
+      "periods": {}
+    }
+  }
+}

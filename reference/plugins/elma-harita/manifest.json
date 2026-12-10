@@ -1,0 +1,9 @@
+{
+  "id": "elma-harita",
+  "name": "Elma Map",
+  "version": "1.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "Image map for the Souls on The Apple vault: markers from notes, province clicks, writing locations, search, filtering, distance measurement and period-based colouring of countries, cultures and denominations.",
+  "author": "Souls on The Apple",
+  "isDesktopOnly": true
+}

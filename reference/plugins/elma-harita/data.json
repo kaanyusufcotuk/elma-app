@@ -1,0 +1,31 @@
+{
+  "katman": {
+    "Monsplana": "Physical",
+    "Purvaka": "Physical",
+    "Ebedisahar": "Physical",
+    "Madhyaka": "Physical",
+    "Elma": "Propaganda"
+  },
+  "boyama": {
+    "Monsplana": {
+      "katman": "States",
+      "yil": 893,
+      "adlar": true
+    },
+    "Purvaka": {
+      "katman": "States",
+      "yil": 900,
+      "adlar": true
+    },
+    "Ebedisahar": {
+      "katman": "States",
+      "yil": 900,
+      "adlar": true
+    },
+    "Madhyaka": {
+      "katman": "States",
+      "yil": 893,
+      "adlar": true
+    }
+  }
+}
