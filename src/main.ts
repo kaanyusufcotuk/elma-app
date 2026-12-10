@@ -1,13 +1,20 @@
 // The Elma theme, read as-is from the vault copy: its colours, its fonts
-// (embedded as data URIs) and, later, its note styles (.markdown-rendered…).
+// (embedded as data URIs) and its note styles (.markdown-rendered…).
+import "./polyfill.ts";
 import "../reference/theme/theme.css";
 import "./styles/app.css";
+import "./styles/note.css";
 
-import { Router } from "./router";
-import { followSystemTheme } from "./theme";
-import { homeScreen } from "./screens/home";
-import { placeholderScreen } from "./screens/placeholder";
-import { SECTIONS } from "./sections";
+import { Router } from "./router.ts";
+import { followSystemTheme } from "./theme.ts";
+import { homeScreen } from "./screens/home.ts";
+import { placeholderScreen } from "./screens/placeholder.ts";
+import { browseScreen } from "./screens/browse.ts";
+import { noteScreen } from "./screens/note.ts";
+import { missingScreen } from "./screens/missing.ts";
+import { syncScreen } from "./screens/sync.ts";
+import { SECTIONS } from "./sections.ts";
+import { onVaultChange } from "./state.ts";
 
 followSystemTheme();
 
@@ -16,6 +23,15 @@ if (!root) throw new Error("#app is missing from index.html");
 
 const router = new Router(root, homeScreen);
 for (const section of SECTIONS) {
-  router.add(section.path, () => placeholderScreen(section));
+  if (section.milestone) router.add(section.path, () => placeholderScreen(section));
 }
+router.add("/browse", browseScreen);
+router.add("/search", browseScreen);
+router.add("/note", noteScreen);
+router.add("/missing", missingScreen);
+router.add("/sync", syncScreen);
+onVaultChange(() => {
+  // A sync changed the vault: redraw what is on screen, except Sync itself.
+  if (!location.hash.startsWith("#/sync")) router.refresh();
+});
 router.start();

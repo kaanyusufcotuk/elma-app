@@ -16,6 +16,8 @@ An Android app that shows the vault as Obsidian shows it with the Elma plugins, 
 | Development | In Claude Code cloud sessions on `elma-app`, one session per milestone; nothing is installed on this PC |
 | Look | Elma theme (`.obsidian/themes/Elma/theme.css`) |
 | Users | The author only |
+| Phone commit identity (2026-12-10, milestone 2) | The GitHub account the token belongs to: its profile name (or login) and its private no-reply email `<id>+<login>@users.noreply.github.com`, read once with the token |
+| Phone commit marker (2026-12-10, milestone 2) | The subject stays exactly as Elma Sync writes it (`Vault sync (2026-12-10 14:05): Clara`); the commit body adds `Synced from the Elma app (phone).` |
 
 ## What the vault holds today
 - 129 tracked files, 26 templates, 5 map notes, 120 MB of map images, 4 MB of music; the git history packs to about 210 MB.
@@ -24,9 +26,12 @@ An Android app that shows the vault as Obsidian shows it with the Elma plugins, 
 
 ## Architecture
 - **Shell:** Capacitor 9 (the current stable release when milestone 1 began; the plan first said 6) + Vite + TypeScript, one WebView. No framework is needed beyond a small router; Svelte or plain TS components.
-- **Storage:** the vault lives in the app's private storage (Capacitor Filesystem).
-- **Git:** isomorphic-git over HTTPS with a fine-grained GitHub token (Contents: read/write and Pull requests: read/write on `elma` only), kept in the Android Keystore. First clone is shallow (depth 1) to avoid the 210 MB history.
-- **Sync:** same contract as Elma Sync: commit local changes as `Vault sync (<date>): …` (marked as from the phone), fetch, rebase, push. On a conflict: abort, keep the local commit, push nothing, and say which files clash; the author or Claude resolves it on the PC.
+- **Storage:** the vault lives in the app's private storage, as a git working tree with its `.git`. File operations go through the app's own native plugin (`ElmaNative`, in `android/`); reads stream through the WebView's local file route, so no file crosses the bridge as base64 except writes, which go in 4 MB slices. (Milestone 2 chose this over `@capacitor/filesystem`, which adds Kotlin and two libraries yet still passes every read as one base64 string.)
+- **Git:** isomorphic-git over HTTPS with a fine-grained GitHub token (Contents: read/write and Pull requests: read/write on `elma` only), kept in the Android Keystore. First clone is shallow (depth 1) to avoid the 210 MB history. Milestone 2 findings:
+  - GitHub's git endpoints send no CORS headers, and Capacitor's HTTP patch reads binary POST replies as text (corrupting packs) or returns them as one base64 string. The native plugin makes each request and streams the reply to a file, which isomorphic-git reads back through the local file route.
+  - isomorphic-git holds a whole pack in memory whenever it reads an object from it: a vault-sized clone peaked at 600–800 MB. So the first clone is native and streamed (pure Java in `android/…/git/`, tested on the JVM): the pack goes to disk, is unpacked into loose objects, and the working tree and index are written; packs from later fetches are unpacked the same way. isomorphic-git then does status, commit, fetch, rebase and push, reading one object at a time.
+  - The token is entered once, encrypted with an AES key held in the Android Keystore (a few lines in `TokenStore.java`, no plugin), and used only by native code, which adds it to requests to `github.com` and `api.github.com` over HTTPS; the web layer never holds it again. Capacitor's own logging is off, since it would print plugin arguments.
+- **Sync:** same contract as Elma Sync: commit local changes as `Vault sync (<date>): …` (marked as from the phone), fetch, rebase, push. On a conflict: abort, keep the local commit, push nothing, and say which files clash; the author or Claude resolves it on the PC. isomorphic-git has no rebase, so the phone's unpushed commits are replayed onto GitHub's tip without touching the branch or the files; the branch moves only when all replay cleanly.
 - **Index:** parse every note's YAML (js-yaml) and links on load; full-text search with MiniSearch; backlinks from the link index.
 - **Rendering:** markdown-it with plugins for `[[wiki links]]`, `![[embeds]]`, callouts, tables, and the `elma-map` code block.
 
@@ -73,4 +78,5 @@ Elma theme colours, fonts and callout styles carried over from `theme.css`.
 ## Open points
 - **Vault access from cloud sessions:** a session on `elma-app` clones only that repository. Its `reference/` folder holds copies of what the app ports or reads (the three Elma plugins' `main.js` and `styles.css`, `theme.css`, Templater's `data.json`, `Templates/`, one map folder, a handful of notes as test fixtures), refreshed when the plugins change. `elma-app` stays private for that reason.
 - **Map colouring on the phone:** view only in the plan; painting provinces could come later.
+- **Resolving a conflict made on the phone:** on a conflict the phone keeps its commit and pushes nothing, as agreed, but then the PC and Claude cannot see that commit. To settle before milestone 5 (editing), when phone edits begin: for example a button that pushes the phone's commit to a `phone/conflict-<date>` branch (never `main`) for Claude to merge, or choosing per file on the phone.
 - **Share sheet to the Claude app:** to be tested early (milestone 4) — whether a shared request opens a Code session on `elma`, or only a chat; if only a chat, the app copies the request and opens the Claude app.

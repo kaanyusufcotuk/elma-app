@@ -1,6 +1,7 @@
-import { h } from "../dom";
-import { href } from "../router";
-import { SECTIONS } from "../sections";
+import { h } from "../dom.ts";
+import { href } from "../router.ts";
+import { SECTIONS } from "../sections.ts";
+import { lastSync, vault } from "../state.ts";
 
 export function homeScreen(): HTMLElement {
   const entries = SECTIONS.map((section, i) =>
@@ -21,6 +22,21 @@ export function homeScreen(): HTMLElement {
     ),
   );
 
+  const colophon = h("p", { class: "elma-colophon" }, " ");
+  vault()
+    .then((index) => {
+      if (!index) {
+        colophon.textContent = "No vault on this phone yet. Open Sync to connect to GitHub.";
+        return;
+      }
+      const last = lastSync();
+      const synced = last ? ` · ${last.ok ? "synced" : "sync stopped"} ${new Date(last.at).toLocaleDateString(undefined, { day: "numeric", month: "short" })}` : "";
+      colophon.textContent = `${index.notes.length} notes${synced}`;
+    })
+    .catch((e: Error) => {
+      colophon.textContent = `The vault could not be read: ${e.message}`;
+    });
+
   return h(
     "main",
     { class: "elma-screen elma-home" },
@@ -33,7 +49,7 @@ export function homeScreen(): HTMLElement {
     ),
     h("nav", { "aria-label": "Sections" }, h("ol", { class: "elma-contents" }, ...entries)),
     h("hr", { class: "elma-ornament" }),
-    h("p", { class: "elma-colophon" }, "No vault yet. Sync arrives in milestone 2."),
+    colophon,
   );
 }
 

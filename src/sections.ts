@@ -1,11 +1,12 @@
-// The app's main sections, as listed on the home screen. Each is a
-// placeholder until the milestone in docs/PLAN.md that builds it.
+// The app's main sections, as listed on the home screen. A section with a
+// milestone is a placeholder until that milestone in docs/PLAN.md builds it.
 
 export interface Section {
   path: string;
   title: string;
   summary: string;
-  milestone: number;
+  /** The milestone that builds the section; sections already built have none. */
+  milestone?: number;
 }
 
 export const SECTIONS: readonly Section[] = [
@@ -13,7 +14,6 @@ export const SECTIONS: readonly Section[] = [
     path: "/browse",
     title: "Browse",
     summary: "Notes by type, full-text search and backlinks.",
-    milestone: 2,
   },
   {
     path: "/maps",
@@ -37,6 +37,5 @@ export const SECTIONS: readonly Section[] = [
     path: "/sync",
     title: "Sync",
     summary: "Commit, pull and push the vault with GitHub.",
-    milestone: 2,
   },
 ];

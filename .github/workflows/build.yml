@@ -42,6 +42,15 @@ jobs:
           java-version: 21
           cache: gradle
 
+      # Parsing, rendering and sync against a local git server; the end-to-end
+      # test runs the app's Java clone code on the JVM, so it needs Java first.
+      - name: Test (web layer and sync)
+        run: npm test
+
+      - name: Test (native git code on the JVM)
+        working-directory: android
+        run: ./gradlew --no-daemon testDebugUnitTest
+
       - name: Copy the web app into the Android project
         run: npx cap sync android
 
