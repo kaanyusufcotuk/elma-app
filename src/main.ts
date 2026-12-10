@@ -17,6 +17,8 @@ import { syncScreen } from "./screens/sync.ts";
 import { questionsScreen } from "./screens/questions.ts";
 import { claudeScreen } from "./screens/claude.ts";
 import { prScreen } from "./screens/pr.ts";
+import { propsScreen } from "./screens/props.ts";
+import { newNoteScreen } from "./screens/new-note.ts";
 import { SECTIONS } from "./sections.ts";
 import { onVaultChange } from "./state.ts";
 
@@ -37,6 +39,10 @@ router.add("/sync", syncScreen);
 router.add("/questions", questionsScreen);
 router.add("/claude", claudeScreen);
 router.add("/pr", prScreen);
+router.add("/props", propsScreen);
+router.add("/new", newNoteScreen);
+// The editor (CodeMirror) loads only when a note is edited.
+router.add("/edit", async (params) => (await import("./screens/editor.ts")).editorScreen(params));
 onVaultChange(() => {
   // A sync changed the vault: redraw what is on screen, except Sync itself.
   if (!location.hash.startsWith("#/sync")) router.refresh();

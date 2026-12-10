@@ -4,7 +4,7 @@
 import { REPO } from "../config.ts";
 
 export interface HandOff {
-  id: "process" | "status" | "check" | "link" | "image";
+  id: "process" | "status" | "check" | "link" | "image" | "conflict";
   label: string;
   /** What the button does, in a few words. */
   summary: string;
@@ -17,6 +17,17 @@ export function processAnswers(): HandOff {
     label: "Process answers",
     summary: "Answers to questions and decisions on drafts go into the notes.",
     request: `In ${REPO}, process the answered questions in Questions/ and apply the decisions in Drafts/ (questions and drafts skills).`,
+  };
+}
+
+/** After a conflict was handed off to a side branch: Claude merges it into main. */
+export function mergeConflict(branch: string, files: string[]): HandOff {
+  const named = files.length ? `, resolving the clashes in ${files.map((f) => `\`${f}\``).join(", ")}` : "";
+  return {
+    id: "conflict",
+    label: "Ask Claude to merge it",
+    summary: "Claude merges the phone's changes into main, discarding no one's work.",
+    request: `In ${REPO}, a sync from the phone conflicted: merge the branch \`${branch}\` into main${named}, without discarding anyone's work, then delete the branch.`,
   };
 }
 

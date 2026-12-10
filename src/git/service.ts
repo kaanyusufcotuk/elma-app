@@ -6,7 +6,7 @@ import { BRANCH, REPO, REPO_URL, VAULT_DIR } from "../config.ts";
 import { ElmaNative, type NativeProgress } from "./native.ts";
 import { nativeFs } from "./native-fs.ts";
 import { gitHubApi, nativeHttp } from "./native-http.ts";
-import { identity, setIdentity, sync, type GitContext, type Identity, type SyncResult } from "./sync.ts";
+import { handOffConflict, identity, setIdentity, sync, type GitContext, type HandedOff, type Identity, type SyncResult } from "./sync.ts";
 
 export function gitContext(): GitContext {
   return {
@@ -91,4 +91,9 @@ export async function syncNow(): Promise<SyncResult> {
 
 export async function removeVault(): Promise<void> {
   await ElmaNative.rm({ path: VAULT_DIR });
+}
+
+/** After a conflict: the phone's commits go to a side branch for Claude; the phone returns to GitHub's main. */
+export function sendConflictToBranch(): Promise<HandedOff> {
+  return handOffConflict(gitContext());
 }

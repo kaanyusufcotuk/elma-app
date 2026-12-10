@@ -8,6 +8,23 @@ import { typeLabel } from "../vault/index.ts";
 import { entryOf, hasEntry } from "../entry/model.ts";
 import { epigraph, gallery, infobox } from "../entry/view.ts";
 import { noteHandOffs } from "../claude/handoff.ts";
+import { gallerySheet, imageSheet, musicSheet } from "../edit/entry-commands.ts";
+import type { Note, VaultIndex } from "../vault/index.ts";
+
+/** "+ Image · + Music · + Gallery", as at the foot of Elma Entry's infobox. */
+function entryCommandBar(note: Note, index: VaultIndex, hasImage: boolean): HTMLElement {
+  const bar = h("div", { class: "elma-infobox-add" });
+  const add = (text: string, open: () => void): void => {
+    if (bar.childElementCount) bar.append(h("span", {}, " · "));
+    const b = h("button", { type: "button", class: "elma-add-button" }, text);
+    b.addEventListener("click", open);
+    bar.append(b);
+  };
+  add(hasImage ? "Image…" : "+ Image", () => imageSheet(note, index));
+  add("+ Music", () => musicSheet(note, index));
+  add("+ Gallery", () => gallerySheet(note, index));
+  return bar;
+}
 import { handOffButton } from "../claude/send.ts";
 
 /** Back through the WebView history when there is somewhere to go back to. */
@@ -37,6 +54,17 @@ export async function noteScreen(params: URLSearchParams): Promise<HTMLElement> 
     h("p", { class: "elma-note-kind" }, kind),
     h("h1", { class: "inline-title" }, note.title),
   );
+  if (index.source.writeText) {
+    const q = encodeURIComponent(note.path);
+    screen.append(
+      h(
+        "nav",
+        { class: "elma-note-actions", "aria-label": "Edit" },
+        h("a", { class: "elma-button", href: `#/edit?p=${q}` }, "Edit text"),
+        note.data && !note.error && note.raw.startsWith("---") ? h("a", { class: "elma-button", href: `#/props?p=${q}` }, "Properties") : null,
+      ),
+    );
+  }
   if (note.error) screen.append(notice("Properties could not be read", h("p", {}, note.error)));
   // Canon notes get Elma Entry's header, which lists the properties itself;
   // other notes keep the plain properties card.
@@ -44,7 +72,9 @@ export async function noteScreen(params: URLSearchParams): Promise<HTMLElement> 
   const props = entry ? "" : renderProperties(note, index);
   if (entry) {
     screen.classList.add("elma-note-has-entry");
-    screen.append(h("div", { class: "elma-entry-float" }, infobox(entry, note, index)));
+    const box = infobox(entry, note, index);
+    if (index.source.writeText) box.append(entryCommandBar(note, index, !!entry.image));
+    screen.append(h("div", { class: "elma-entry-float" }, box));
     const ep = epigraph(entry, note, index);
     if (ep) screen.append(ep);
   }

@@ -18,6 +18,7 @@ An Android app that shows the vault as Obsidian shows it with the Elma plugins, 
 | Users | The author only |
 | Phone commit identity (2026-12-10, milestone 2) | The GitHub account the token belongs to: its profile name (or login) and its private no-reply email `<id>+<login>@users.noreply.github.com`, read once with the token |
 | Merging Claude's results from the phone (2026-12-10, milestone 4) | Squash merge (one commit on `main` per pull request, titled with its title), then the `claude/…` branch is deleted |
+| A conflict made on the phone (2026-12-10, milestone 5) | After a conflict, Sync offers to push the phone's commits to a side branch `phone/conflict-<date>` (never `main`), hands Claude a ready request to merge it into `main`, and returns the phone to GitHub's `main` |
 | Phone commit marker (2026-12-10, milestone 2) | The subject stays exactly as Elma Sync writes it (`Vault sync (2026-12-10 14:05): Clara`); the commit body adds `Synced from the Elma app (phone).` |
 
 ## What the vault holds today
@@ -32,7 +33,7 @@ An Android app that shows the vault as Obsidian shows it with the Elma plugins, 
   - GitHub's git endpoints send no CORS headers, and Capacitor's HTTP patch reads binary POST replies as text (corrupting packs) or returns them as one base64 string. The native plugin makes each request and streams the reply to a file, which isomorphic-git reads back through the local file route.
   - isomorphic-git holds a whole pack in memory whenever it reads an object from it: a vault-sized clone peaked at 600–800 MB. So the first clone is native and streamed (pure Java in `android/…/git/`, tested on the JVM): the pack goes to disk, is unpacked into loose objects, and the working tree and index are written; packs from later fetches are unpacked the same way. isomorphic-git then does status, commit, fetch, rebase and push, reading one object at a time.
   - The token is entered once, encrypted with an AES key held in the Android Keystore (a few lines in `TokenStore.java`, no plugin), and used only by native code, which adds it to requests to `github.com` and `api.github.com` over HTTPS; the web layer never holds it again. Capacitor's own logging is off, since it would print plugin arguments.
-- **Sync:** same contract as Elma Sync: commit local changes as `Vault sync (<date>): …` (marked as from the phone), fetch, rebase, push. On a conflict: abort, keep the local commit, push nothing, and say which files clash; the author or Claude resolves it on the PC. isomorphic-git has no rebase, so the phone's unpushed commits are replayed onto GitHub's tip without touching the branch or the files; the branch moves only when all replay cleanly.
+- **Sync:** same contract as Elma Sync: commit local changes as `Vault sync (<date>): …` (marked as from the phone), fetch, rebase, push. On a conflict: abort, keep the local commit, push nothing, and say which files clash; the author or Claude resolves it on the PC. isomorphic-git has no rebase, so the phone's unpushed commits are replayed onto GitHub's tip without touching the branch or the files; the branch moves only when all replay cleanly. After a conflict, the author can send the phone's commits to a side branch for Claude (Decisions above); nothing is ever pushed to `main` that did not rebase cleanly.
 - **Index:** parse every note's YAML (js-yaml) and links on load; full-text search with MiniSearch; backlinks from the link index.
 - **Rendering:** markdown-it with plugins for `[[wiki links]]`, `![[embeds]]`, callouts, tables, and the `elma-map` code block.
 
@@ -52,8 +53,8 @@ List every open `- [ ]` question in `Questions/` with its `ANSWER =` field to fi
 ### 5. Editing
 - **Markdown editor:** CodeMirror 6, `[[` autocomplete from note titles, YAML highlighting.
 - **Property forms:** fields generated from the note type's template, every property kept even when empty; link fields with a note picker; dated lists (`"[[Lakujen Empire]] (853–883)"`, `"500000 (900)"`) as rows of value + from + to.
-- **New note from template:** choose a type; the app copies the template from the folder pairs in Templater's `data.json`, fills `tp.date.now`, and saves to `Canon/<Type>/<Title>.md`.
-- **Entry commands:** set or remove image, add music link, add gallery picture (links and vault files; picking a file from the phone copies it into the vault).
+- **New note from template:** choose a type; the app copies the template from the folder pairs in Templater's `data.json`, fills `tp.date.now`, and saves to `Canon/<Type>/<Title>.md`. (The pairs are read from the vault's `.obsidian/plugins/templater-obsidian/data.json`, with the copy in `reference/` as a stand-in.)
+- **Entry commands:** set or remove image, add music link, add gallery picture (links and vault files; picking a file from the phone copies it into the vault: music into `Music/`, pictures into `Images/`).
 
 ### 6. Claude hand-offs
 Each button syncs first, then sends a ready request to the Claude app through Android's share sheet, naming the repository and the note, for example: *In kaanyusufcotuk/elma, check `Canon/People/Clara.md` (edit skill).* Cloud sessions commit to their own `claude/…` branch; a **Claude results** screen lists Claude's open pull requests on `elma` with their changed files, to merge or close from the phone, after which Sync pulls them.
@@ -79,6 +80,5 @@ Elma theme colours, fonts and callout styles carried over from `theme.css`.
 ## Open points
 - **Vault access from cloud sessions:** a session on `elma-app` clones only that repository. Its `reference/` folder holds copies of what the app ports or reads (the three Elma plugins' `main.js` and `styles.css`, `theme.css`, Templater's `data.json`, `Templates/`, one map folder, a handful of notes as test fixtures), refreshed when the plugins change. `elma-app` stays private for that reason.
 - **Map colouring on the phone:** view only in the plan; painting provinces could come later.
-- **Resolving a conflict made on the phone:** on a conflict the phone keeps its commit and pushes nothing, as agreed, but then the PC and Claude cannot see that commit. To settle before milestone 5 (editing), when phone edits begin: for example a button that pushes the phone's commit to a `phone/conflict-<date>` branch (never `main`) for Claude to merge, or choosing per file on the phone.
 - **Share sheet to the Claude app:** milestone 4 sends each request straight to the Claude app (package `com.anthropic.claude`) with Android's share intent, or through the share sheet if that app is not found, and always shows the request with a Copy button. Still to learn on the phone: whether a shared request opens a Code session on `elma` or only a chat; if only a chat, the author pastes the copied request into a Code session.
 - **Questionnaires** (`Questions/Questionnaires/`) are not listed by the Questions screen yet, which lists the `- [ ]` questions in `Questions/*.md` as `vault.py questions` does.

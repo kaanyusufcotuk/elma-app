@@ -35,6 +35,18 @@ export async function readBytes(path: string): Promise<Uint8Array> {
   return new Uint8Array(await res.arrayBuffer());
 }
 
+/** Creates the folders above `path`, as `mkdir -p` does. */
+export async function ensureParent(path: string): Promise<void> {
+  const parts = rel(path).split("/").slice(0, -1);
+  for (let i = 1; i <= parts.length; i++) {
+    try {
+      await ElmaNative.mkdir({ path: parts.slice(0, i).join("/") });
+    } catch (e) {
+      if ((e as { code?: string }).code !== "EEXIST") throw fsError((e as { code?: string }).code ?? "EIO", (e as Error).message);
+    }
+  }
+}
+
 export async function writeBytes(path: string, data: Uint8Array): Promise<void> {
   if (data.length === 0) {
     await call(ElmaNative.writeFile({ path: rel(path), data: "" }));

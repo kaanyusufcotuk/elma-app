@@ -186,7 +186,12 @@ export async function syncScreen(): Promise<HTMLElement> {
     }
 
     const syncButton = button("Sync now", { class: "elma-button is-primary elma-sync-button" });
-    const status = h("div", {}, lastSyncView(lastSync()));
+    const status = h("div", {});
+    const showStatus = (): void => {
+      const last = lastSync();
+      status.replaceChildren(...[lastSyncView(last), last?.conflicts?.length ? conflictActions(svc!, showStatus) : null].filter((x): x is HTMLElement => x !== null));
+    };
+    showStatus();
     syncButton.addEventListener("click", async () => {
       syncButton.disabled = true;
       syncButton.textContent = "Syncing…";
@@ -207,7 +212,7 @@ export async function syncScreen(): Promise<HTMLElement> {
           conflicts: err.conflicts,
         });
       } finally {
-        status.replaceChildren(lastSyncView(lastSync())!);
+        showStatus();
         syncButton.disabled = false;
         syncButton.textContent = "Sync now";
       }
@@ -223,6 +228,33 @@ export async function syncScreen(): Promise<HTMLElement> {
 
   await draw();
   return screen;
+}
+
+/**
+ * After a conflict (the author's choice): send the phone's commits to a side
+ * branch on GitHub, then ask Claude to merge it. The phone returns to GitHub's main.
+ */
+function conflictActions(svc: Service, redraw: () => void): HTMLElement {
+  const send = button("Send my changes to a branch for Claude", { class: "elma-button is-primary" });
+  const out = h("div", { role: "status" });
+  send.addEventListener("click", async () => {
+    if (!confirm("Push the phone's changes to a new branch on GitHub (not main) for Claude to merge? The phone then returns to GitHub's main; your changes come back once Claude has merged them.")) return;
+    send.disabled = true;
+    out.replaceChildren(h("p", { class: "elma-progress-text" }, "Pushing to a side branch…"));
+    try {
+      const r = await svc.sendConflictToBranch();
+      setLastSync({ at: new Date().toISOString(), ok: true, message: `Your changes (${r.commits} commit${r.commits === 1 ? "" : "s"}) are on GitHub in the branch ${r.branch}. The phone is back on GitHub's main.` });
+      reloadVault();
+      redraw();
+      const { mergeConflict } = await import("../claude/handoff.ts");
+      const { handOffButton } = await import("../claude/send.ts");
+      out.replaceChildren(handOffButton(mergeConflict(r.branch, r.files)));
+    } catch (e) {
+      out.replaceChildren(notice("Not sent", h("p", {}, (e as Error).message)));
+      send.disabled = false;
+    }
+  });
+  return h("div", { class: "elma-conflict-actions" }, h("p", {}, "The PC and Claude cannot see a commit that stays on the phone. Send it to a side branch; Claude merges it into main without discarding anyone's work."), send, out);
 }
 
 /** Replacing or removing the token, and removing the clone from the phone. */

@@ -9,7 +9,7 @@ import { join } from "node:path";
 import git from "isomorphic-git";
 import http from "isomorphic-git/http/node";
 import { startGitServer, gitCli, type GitServer } from "./helpers/git-server.ts";
-import { sync, syncMessage, setIdentity, recover, SyncError, PHONE_MARKER, describeResult, type GitContext } from "../src/git/sync.ts";
+import { sync, syncMessage, setIdentity, recover, SyncError, PHONE_MARKER, describeResult, handOffConflict, conflictBranch, type GitContext } from "../src/git/sync.ts";
 
 let server: GitServer;
 let work: string;
@@ -145,6 +145,29 @@ describe("sync", () => {
     // A second attempt stops the same way and adds nothing.
     await assert.rejects(sync(ctx), SyncError);
     assert.equal((await git.log({ fs, dir: work, depth: 3 })).filter((c) => c.commit.message.startsWith("Vault sync")).length, 1);
+  });
+
+  test("after a conflict, hands the phone's commit to a side branch and returns to GitHub's main", async () => {
+    pcCommit("Canon/People/Simon.md", "Simon, PC version.\n", "pc edit");
+    writeFileSync(join(work, "Canon/People/Simon.md"), "Simon, phone version.\n");
+    await assert.rejects(sync(ctx), SyncError);
+    const when = new Date(2026, 11, 10, 14, 5);
+    const r = await handOffConflict(ctx, when);
+    assert.equal(r.branch, "phone/conflict-2026-12-10-1405");
+    assert.equal(conflictBranch(when), r.branch);
+    assert.equal(r.commits, 1);
+    assert.deepEqual(r.files, ["Canon/People/Simon.md"]);
+    // GitHub has the phone's commit on the side branch, untouched main.
+    gitCli(pc, "fetch", "-q");
+    assert.equal(gitCli(pc, "show", `origin/${r.branch}:Canon/People/Simon.md`), "Simon, phone version.");
+    assert.match(gitCli(pc, "log", "-1", "--format=%s", `origin/${r.branch}`), /^Vault sync .*: Simon$/);
+    assert.equal(gitCli(pc, "log", "-1", "--format=%s", "origin/main"), "pc edit");
+    // The phone is on GitHub's main, clean, and syncs normally again.
+    assert.equal(readFileSync(join(work, "Canon/People/Simon.md"), "utf8"), "Simon, PC version.\n");
+    assert.equal(await statusClean(), true);
+    const after = await sync(ctx);
+    assert.deepEqual([after.committed, after.pushed], [0, 0]);
+    await assert.rejects(handOffConflict(ctx), /no commits that GitHub lacks/);
   });
 
   test("replays several unpushed commits in order", async () => {

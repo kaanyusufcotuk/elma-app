@@ -94,3 +94,18 @@ export async function editNote(path: string, change: (text: string) => string): 
   // The screen keeps what is typed in its other fields; it shows the new state when next drawn.
   reloadVault(false);
 }
+
+/** Writes a new file into the vault (a new note, or a picture or track from the phone). */
+export async function createFile(path: string, data: string | Uint8Array): Promise<void> {
+  const index = await vault();
+  if (!index) throw new Error("No vault on this phone yet.");
+  if (index.allFiles.includes(path)) throw new Error(`${path} already exists.`);
+  if (typeof data === "string") {
+    if (!index.source.writeText) throw new Error("The vault on this phone cannot be edited.");
+    await index.source.writeText(path, data);
+  } else {
+    if (!index.source.writeBytes) throw new Error("The vault on this phone cannot be edited.");
+    await index.source.writeBytes(path, data);
+  }
+  reloadVault(false);
+}

@@ -18,6 +18,7 @@ export async function missingScreen(params: URLSearchParams): Promise<HTMLElemen
       h("p", { class: "elma-note-kind" }, "Not yet written"),
       h("h1", { class: "inline-title" }, name),
       h("p", { class: "elma-lede" }, `No note has this name yet. ${from.length === 1 ? "One note links" : `${from.length} notes link`} to it.`),
+      index.source.writeText ? h("p", {}, h("a", { class: "elma-button", href: `#/new?${new URLSearchParams({ title: name })}` }, "Write this note")) : "",
       h("ul", { class: "elma-note-list" }, ...from.map((n) => h("li", {}, h("a", { class: "elma-note-row", href: noteHref(n.path) }, h("span", { class: "elma-note-row-title" }, n.title))))),
     );
     return screen;

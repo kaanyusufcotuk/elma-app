@@ -302,6 +302,49 @@ function describe(e: unknown): string {
   return msg;
 }
 
+/** The side branch a conflicting phone commit goes to: `phone/conflict-2026-12-10-1405`. */
+export function conflictBranch(d: Date): string {
+  return `phone/conflict-${syncStamp(d).replace(" ", "-").replace(":", "")}`;
+}
+
+export interface HandedOff {
+  branch: string;
+  commits: number;
+  /** The files the phone's commits change. */
+  files: string[];
+}
+
+/**
+ * After a conflict (the author's choice, docs/PLAN.md): pushes the phone's
+ * unpushed commits to a side branch `phone/conflict-<date>` (never main), so
+ * Claude can merge them; once GitHub has them, the phone's main goes back to
+ * GitHub's main. Nothing leaves the phone's main before the push succeeded.
+ */
+export async function handOffConflict(ctx: GitContext, now: Date = new Date()): Promise<HandedOff> {
+  const { fs, dir } = ctx;
+  const branch = await git.currentBranch({ fs, dir });
+  if (!branch) throw new Error("The vault is not on a branch.");
+  await recover(ctx, branch);
+  if ((await changedFiles(ctx)).length) throw new Error("There are changes not yet committed. Sync first; it commits them.");
+  const head = await git.resolveRef({ fs, dir, ref: "HEAD" });
+  const remote = await git.resolveRef({ fs, dir, ref: `refs/remotes/origin/${branch}` });
+  const cache = {};
+  const local = await commitsBetween(ctx, remote, head, cache);
+  if (!local.length) throw new Error("The phone has no commits that GitHub lacks.");
+  const [base] = await git.findMergeBase({ fs, dir, cache, oids: [head, remote] });
+  const files = base ? await diffPaths(ctx, base, head, cache) : [];
+
+  const side = conflictBranch(now);
+  const res = await git.push({ fs, http: ctx.http, dir, remote: "origin", ref: branch, remoteRef: `refs/heads/${side}` });
+  const refResult = res.refs[`refs/heads/${side}`];
+  if (!res.ok || (refResult && !refResult.ok)) {
+    throw new Error(`GitHub refused the branch ${side}: ${refResult?.error || res.error || "unknown reason"}. Nothing changed on the phone.`);
+  }
+  // GitHub has the commits now: the phone's main returns to GitHub's.
+  await moveBranch(ctx, branch, head, remote);
+  return { branch: side, commits: local.length, files: files.sort() };
+}
+
 /** A plain-words summary of a sync, as Elma Sync's notice says it. */
 export function describeResult(r: SyncResult): string {
   const parts: string[] = [];

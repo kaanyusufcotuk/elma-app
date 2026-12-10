@@ -138,6 +138,7 @@ export async function browseScreen(params: URLSearchParams): Promise<HTMLElement
       { class: "elma-browse-footer" },
       h("a", { href: "#/missing" }, `Links to notes not yet written (${missingCount})`),
     ),
+    index.source.writeText ? h("p", { class: "elma-browse-footer" }, h("a", { class: "elma-button", href: "#/new" }, "+ New note")) : "",
   );
   return screen;
 }

@@ -649,3 +649,160 @@ textarea.elma-answer:focus { outline: none; border-color: var(--background-modif
 .elma-diff .is-hunk { color: var(--text-faint); }
 .elma-pr-actions { margin: 0.6em 0 1em; }
 .elma-pr-body { font-size: 0.92em; }
+
+/* ============================================================ Editing */
+.elma-note-actions {
+  display: flex;
+  gap: 10px;
+  margin: 0.2em 0 1.4em;
+}
+.elma-note-actions .elma-button { padding: 9px 14px; font-size: 0.74em; }
+a.elma-button { display: inline-flex; align-items: center; color: var(--text-normal); }
+a.elma-button.is-primary { color: var(--background-primary); }
+.elma-editor-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0.6em 0 0.8em;
+}
+.elma-hint {
+  font-size: 0.84em;
+  color: var(--text-muted);
+}
+.elma-editor-screen .cm-editor { min-height: 60vh; }
+
+.elma-prop-form { display: flex; flex-direction: column; gap: 16px; margin: 1em 0; }
+.elma-prop { display: flex; flex-direction: column; gap: 4px; }
+.elma-prop input[type="text"],
+.elma-row input[type="text"],
+.elma-sheet input[type="text"],
+.elma-sheet input[type="url"],
+.elma-sheet input[type="search"] {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  font: inherit;
+  color: var(--text-normal);
+  background: var(--background-primary-alt);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 2px;
+}
+.elma-prop input:focus,
+.elma-sheet input:focus { outline: none; border-color: var(--background-modifier-border-focus); }
+.elma-rows { display: flex; flex-direction: column; gap: 6px; }
+.elma-row { display: flex; align-items: center; gap: 6px; }
+.elma-row.is-dated { flex-wrap: wrap; padding: 6px 0; border-bottom: 1px solid var(--elma-hairline); }
+.elma-row.is-dated > input { flex: 1 1 100%; width: auto; }
+.elma-row.is-dated > .elma-row-remove { order: 3; }
+.elma-years { display: flex; align-items: center; gap: 6px; flex: 1; color: var(--text-faint); }
+.elma-years input.is-year { width: 6.5em !important; flex: 0 0 auto; }
+.elma-still { font-size: 0.86em; color: var(--text-muted); white-space: nowrap; }
+.elma-still input { accent-color: var(--elma-rubric); }
+.elma-row-remove {
+  flex: 0 0 auto;
+  min-width: 40px;
+  min-height: 40px;
+  font-size: 1.1em;
+  color: var(--text-faint);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.elma-rows > .elma-link-button { align-self: flex-start; }
+
+/* The infobox's "+ Image · + Music · + Gallery" (styled by entry.css); buttons here, for touch. */
+.elma-add-button {
+  min-height: 40px;
+  padding: 6px 4px;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+}
+.elma-infobox-add { opacity: 1; }
+
+/* The sheet: from the bottom, above the dock. */
+.elma-sheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(10, 9, 8, 0.45);
+}
+.elma-sheet {
+  width: 100%;
+  max-width: 640px;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 6px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+  background-color: var(--background-primary);
+  background-image: var(--elma-grain);
+  border-top: 3px double var(--elma-rule);
+  border-radius: 4px 4px 0 0;
+}
+.elma-sheet-head {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--background-primary);
+}
+.elma-sheet-head h2 {
+  margin: 10px 0;
+  font-family: var(--h2-font);
+  font-size: var(--h2-size);
+  font-weight: 400;
+  letter-spacing: var(--h2-letter-spacing);
+  text-transform: uppercase;
+  color: var(--h2-color);
+}
+.elma-sheet-close { min-width: 44px; min-height: 44px; font-size: 1.6em; color: var(--text-muted); background: none; border: none; }
+.elma-sheet-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 0 14px;
+  border-bottom: 1px solid var(--elma-hairline);
+}
+.elma-sheet-section h3 {
+  margin: 0;
+  font-family: var(--elma-display);
+  font-size: 0.74em;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+}
+.elma-sheet-section .elma-hint { margin: 0; }
+.elma-sheet-section > .elma-button { align-self: flex-start; }
+.elma-pick-list { list-style: none; margin: 6px 0 0; padding: 0; max-height: 40vh; overflow-y: auto; }
+.elma-pick {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 4px;
+  text-align: left;
+  font-family: var(--elma-type);
+  font-size: 0.82em;
+  color: var(--link-color);
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--elma-hairline);
+  overflow-wrap: anywhere;
+}
+.elma-item-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-bottom: 1px solid var(--elma-hairline);
+}
+.elma-item-row > span {
+  flex: 1;
+  padding: 8px 0;
+  font-size: 0.88em;
+  overflow-wrap: anywhere;
+}
+.elma-conflict-actions { margin-top: 1em; }
+.elma-conflict-actions > p { font-size: 0.9em; color: var(--text-muted); }
