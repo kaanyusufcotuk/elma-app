@@ -1,0 +1,396 @@
+/*
+ * Elma Map's styles (reference/plugins/elma-harita/styles.css), carried over
+ * with its class names; the Obsidian variables it uses are given values from
+ * the Elma theme here. Below them: the phone layout (the map fills the screen,
+ * the panel is a sheet from the bottom, larger touch targets).
+ */
+.elma-harita {
+  --interactive-accent: var(--elma-rubric);
+  --text-on-accent: #fff;
+  --radius-s: 2px;
+  --radius-m: 2px;
+  --font-ui-small: 0.86rem;
+  --font-ui-smaller: 0.78rem;
+  --shadow-s: 0 2px 10px rgba(0, 0, 0, 0.25);
+  --text-error: var(--elma-rubric);
+  --background-secondary: var(--background-primary-alt);
+}
+
+.elma-harita {
+  --eh-devlet: #c9a227;
+  --eh-yer: #3d8bd9;
+  --eh-kurum: #8e5cc9;
+  --eh-olay: #d9503d;
+  --eh-kisi: #3daa6b;
+  --eh-kita: #2fb3b3;
+  --eh-varsayilan: #8a8a8a;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  overflow: hidden;
+  background: var(--background-secondary);
+  user-select: none;
+  min-height: 300px;
+}
+.elma-harita:fullscreen { height: 100vh !important; border-radius: 0; }
+
+/* Toolbar */
+.eh-arac {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  background: var(--background-primary);
+  position: relative;
+  z-index: 15;
+}
+.eh-sekmeler { display: flex; gap: 2px; flex-wrap: wrap; }
+.eh-sekmeler.eh-tek { visibility: hidden; }
+.elma-harita .eh-sekme {
+  padding: 2px 10px;
+  font-size: var(--font-ui-small);
+  background: transparent;
+  box-shadow: none;
+  border-radius: var(--radius-s);
+  color: var(--text-muted);
+  height: auto;
+}
+.elma-harita .eh-sekme.is-active { background: var(--interactive-accent); color: var(--text-on-accent); }
+.eh-arac-sag { margin-left: auto; display: flex; align-items: center; gap: 2px; }
+.eh-arac .eh-dugme.is-active { color: var(--interactive-accent); background: var(--background-modifier-hover); }
+.eh-arama { position: relative; margin-right: 4px; }
+.elma-harita .eh-ara { width: 190px; height: 26px; font-size: var(--font-ui-small); }
+.eh-sonuclar {
+  position: absolute;
+  right: 0;
+  top: 30px;
+  width: 300px;
+  max-height: 320px;
+  overflow-y: auto;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s);
+  box-shadow: var(--shadow-s);
+  z-index: 20;
+}
+.eh-sonuclar:empty { display: none; }
+.eh-sonuc { display: flex; align-items: center; gap: 6px; padding: 5px 8px; cursor: pointer; font-size: var(--font-ui-small); }
+.eh-sonuc:hover { background: var(--background-modifier-hover); }
+.eh-sonuc-ikon { display: flex; color: var(--text-muted); }
+.eh-sonuc-ikon svg { width: 14px; height: 14px; }
+.eh-sonuc-yok { padding: 6px 8px; color: var(--text-faint); font-size: var(--font-ui-small); }
+.eh-rozet { margin-left: auto; font-size: var(--font-ui-smaller); color: var(--text-faint); white-space: nowrap; }
+
+/* Viewport */
+.eh-gorus {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  cursor: grab;
+  outline: none;
+  background: #000;
+  touch-action: none;
+}
+.eh-gorus.eh-kayiyor { cursor: grabbing; }
+.eh-gorus.eh-olcum, .eh-gorus.eh-nisan { cursor: crosshair; }
+.eh-sahne { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.eh-katman, .eh-vurgu { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; }
+.eh-katman { display: none; }
+.eh-katman.is-active { display: block; }
+.eh-pikselli, .eh-vurgu { image-rendering: pixelated; }
+
+/* Markers (in screen coordinates; they do not grow when zooming in) */
+.eh-isaretler, .eh-cetvel { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.eh-cetvel { width: 100%; height: 100%; }
+.eh-isaret { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; --eh-renk: var(--eh-varsayilan); }
+.eh-isaret.eh-gizli { display: none; }
+.eh-isaret[data-tur="state"] { --eh-renk: var(--eh-devlet); }
+.eh-isaret[data-tur="place"] { --eh-renk: var(--eh-yer); }
+.eh-isaret[data-tur="institution"] { --eh-renk: var(--eh-kurum); }
+.eh-isaret[data-tur="event"] { --eh-renk: var(--eh-olay); }
+.eh-isaret[data-tur="person"] { --eh-renk: var(--eh-kisi); }
+.eh-isaret[data-tur="continent"] { --eh-renk: var(--eh-kita); }
+.eh-isaret-ikon {
+  position: absolute;
+  left: -13px;
+  top: -30px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: var(--eh-renk);
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  cursor: pointer;
+  color: #fff;
+}
+.eh-isaret-ikon svg { width: 13px; height: 13px; transform: rotate(45deg); }
+.eh-isaret.eh-tasiniyor .eh-isaret-ikon { cursor: grabbing; opacity: 0.8; }
+.eh-isaret-ad {
+  position: absolute;
+  left: 0;
+  top: 2px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+  text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 2px #000;
+  pointer-events: none;
+  display: none;
+}
+.eh-isaret:hover .eh-isaret-ad,
+.eh-adlar-acik .eh-isaret-ad,
+.eh-isaret.eh-tasiniyor .eh-isaret-ad { display: block; }
+.eh-isaret.eh-nabiz .eh-isaret-ikon { animation: eh-nabiz 0.5s ease-in-out 3; }
+@keyframes eh-nabiz {
+  50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--eh-renk) 40%, transparent); }
+}
+
+/* Measurement */
+.eh-cetvel polyline { fill: none; stroke: #ffd23f; stroke-width: 2.5; stroke-dasharray: 7 5; filter: drop-shadow(0 0 2px #000); }
+.eh-cetvel circle { fill: #ffd23f; stroke: #000; stroke-width: 1; }
+.eh-cetvel-yazi, .eh-bildirim, .eh-durum, .eh-uyari {
+  position: absolute;
+  padding: 3px 8px;
+  border-radius: var(--radius-s);
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font-size: var(--font-ui-smaller);
+  pointer-events: none;
+}
+.eh-cetvel-yazi { top: 8px; left: 50%; transform: translateX(-50%); display: none; font-size: var(--font-ui-small); font-weight: 600; }
+.eh-bildirim { bottom: 8px; left: 50%; transform: translateX(-50%); display: none; }
+.eh-cetvel-yazi.is-active, .eh-bildirim.is-active { display: block; }
+.eh-durum { left: 8px; bottom: 8px; font-variant-numeric: tabular-nums; }
+.eh-durum:empty { display: none; }
+.eh-uyari { top: 8px; left: 8px; background: rgba(150, 30, 30, 0.85); }
+
+/* Side panel */
+.eh-panel {
+  position: absolute;
+  right: 8px;
+  top: 44px;
+  width: 270px;
+  max-height: calc(100% - 56px);
+  overflow-y: auto;
+  background: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-s);
+  z-index: 10;
+  display: none;
+  user-select: text;
+}
+.eh-panel.is-active { display: block; }
+.eh-panel-ust { display: flex; align-items: center; padding: 6px 6px 6px 12px; border-bottom: 1px solid var(--background-modifier-border); }
+.eh-panel-baslik { font-weight: 600; flex: 1; }
+.eh-panel-govde { padding: 8px 12px 12px; font-size: var(--font-ui-small); }
+.eh-panel-govde h5 { margin: 10px 0 4px; font-size: var(--font-ui-small); color: var(--text-muted); }
+.eh-panel-govde ul { margin: 0; padding-left: 18px; }
+.eh-panel-govde button { margin-top: 8px; }
+.eh-il-ust { display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+.eh-renk-kare { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--background-modifier-border); flex: none; }
+.eh-tablo { margin-top: 8px; width: 100%; border-collapse: collapse; }
+.eh-tablo th { text-align: left; font-weight: 500; color: var(--text-muted); padding: 2px 8px 2px 0; white-space: nowrap; }
+.eh-tablo td { padding: 2px 0; }
+.eh-soluk { color: var(--text-faint); margin-top: 6px; }
+.eh-secim { display: flex; align-items: center; gap: 6px; padding: 2px 0; cursor: pointer; }
+.eh-sayi { margin-left: auto; color: var(--text-faint); }
+.eh-hata { padding: 12px; color: var(--text-error); border: 1px solid var(--text-error); border-radius: var(--radius-s); }
+
+/* Colouring */
+.eh-boya { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; image-rendering: pixelated; }
+.eh-gorus.eh-boyama { cursor: cell; }
+.eh-gorus.eh-boyama.eh-bosluk { cursor: grab; }
+.eh-gorus.eh-boyama.eh-bosluk.eh-kayiyor { cursor: grabbing; }
+.eh-grup-adlari { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.eh-grup-adlari-gizli .eh-grup-adlari { display: none; }
+.eh-grup-ad {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 0 3px #000, 0 0 3px #000, 0 1px 2px #000;
+}
+.eh-boya-sekmeler { display: flex; flex-wrap: wrap; gap: 2px; margin-bottom: 4px; }
+.eh-panel-govde .eh-boya-sekmeler button { margin-top: 0; }
+.eh-yil { display: flex; align-items: center; gap: 8px; }
+.eh-yil input[type="range"] { flex: 1; }
+.eh-yil-yazi { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 2.5em; text-align: right; }
+.eh-donemler { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.eh-panel-govde .eh-donem {
+  margin-top: 0;
+  padding: 1px 8px;
+  height: auto;
+  font-size: var(--font-ui-smaller);
+  font-variant-numeric: tabular-nums;
+  background: var(--background-secondary);
+  box-shadow: none;
+}
+.eh-panel-govde .eh-donem.is-active { background: var(--interactive-accent); color: var(--text-on-accent); }
+.eh-panel-govde .eh-donem-yeni { color: var(--text-muted); }
+.eh-lejant-baslik { margin: 8px 0 2px; font-size: var(--font-ui-smaller); color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.06em; }
+.eh-lejant {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  margin: 0 -6px;
+  border-radius: var(--radius-s);
+  cursor: pointer;
+}
+.eh-lejant:hover { background: var(--background-modifier-hover); }
+.eh-lejant.is-active { background: var(--background-modifier-active-hover); box-shadow: inset 2px 0 0 var(--interactive-accent); }
+.eh-lejant-ad { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eh-lejant-ikon, .eh-lejant-not { display: flex; color: var(--text-faint); }
+.eh-lejant-ikon svg, .eh-lejant-not svg { width: 13px; height: 13px; }
+.eh-lejant-not.eh-kirik { color: var(--text-error); font-weight: 600; }
+.eh-boya-uyari { padding: 4px 8px; margin-bottom: 6px; border-radius: var(--radius-s); background: rgba(150, 30, 30, 0.85); color: #fff; }
+.eh-boya-ipucu { font-size: var(--font-ui-smaller); line-height: 1.4; }
+
+/* ============================================================ Phone layout */
+.elma-map-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+.elma-map-screen .elma-harita {
+  flex: 1;
+  height: 100%;
+  border: none;
+  border-radius: 0;
+}
+.eh-arac {
+  flex-wrap: wrap;
+  padding: calc(4px + env(safe-area-inset-top, 0px)) 6px 4px;
+  gap: 4px 6px;
+}
+.eh-geri {
+  min-width: 40px;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2em;
+}
+.eh-baslik {
+  font-family: var(--elma-display);
+  font-size: 0.86em;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--h2-color);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 40vw;
+}
+.eh-sekmeler { order: 3; flex-basis: 100%; overflow-x: auto; flex-wrap: nowrap; }
+.elma-harita .eh-sekme {
+  min-height: 34px;
+  padding: 4px 12px;
+  font-family: var(--elma-display);
+  font-size: 0.74em;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  border: 1px solid var(--background-modifier-border);
+  white-space: nowrap;
+}
+.elma-harita .eh-sekme.is-active { border-color: var(--interactive-accent); }
+.eh-arac .eh-dugme {
+  min-width: 40px;
+  min-height: 40px;
+  font-size: 1.05em;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  border-radius: 2px;
+}
+.eh-gorus { background: #0e0d0c; }
+.eh-isaret-ikon { width: 30px; height: 30px; left: -15px; top: -34px; }
+.eh-isaret-ikon span { transform: rotate(45deg); font-size: 13px; line-height: 1; }
+/* The plugin's icon layer uses svg; the phone uses a glyph. */
+.eh-isaret[data-tur="city"] { --eh-renk: #b9743d; }
+.eh-isaret[data-tur="region"] { --eh-renk: #5d7fa3; }
+.eh-isaret-ad { font-size: 12px; }
+.eh-cetvel circle { r: 5px; }
+
+/* The panel: a sheet from the bottom of the map. */
+.eh-panel {
+  left: 0;
+  right: 0;
+  top: auto;
+  bottom: 0;
+  width: auto;
+  max-height: 55%;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+  border-top: 3px double var(--elma-rule);
+  border-radius: 4px 4px 0 0;
+  background-color: var(--background-primary);
+  font-family: var(--elma-serif);
+}
+.eh-panel-ust { position: sticky; top: 0; background: var(--background-primary); }
+.eh-panel-baslik {
+  font-family: var(--elma-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--h2-color);
+}
+.eh-panel-kapat { min-width: 44px; min-height: 44px; font-size: 1.5em; color: var(--text-muted); background: none; border: none; }
+.eh-panel-govde { font-size: 0.92rem; }
+.eh-panel-govde h5 { font-family: var(--elma-display); font-weight: 400; text-transform: uppercase; letter-spacing: 0.12em; }
+.eh-ara {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  font: inherit;
+  color: var(--text-normal);
+  background: var(--background-primary-alt);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 2px;
+}
+.eh-liste { list-style: none; margin: 6px 0 0 !important; padding: 0 !important; }
+.eh-panel-govde .eh-sonuc {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 4px;
+  font: inherit;
+  text-align: left;
+  color: var(--text-normal);
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--elma-hairline);
+  border-radius: 0;
+}
+.eh-secim { min-height: 40px; }
+.eh-secim input { accent-color: var(--elma-rubric); }
+.eh-satir { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.eh-satir > span:first-child { min-width: 3.5em; color: var(--text-muted); }
+.eh-satir select { min-height: 40px; font: inherit; color: var(--text-normal); background: var(--background-primary-alt); border: 1px solid var(--background-modifier-border); }
+.eh-satir input[type="range"] { flex: 1; accent-color: var(--elma-rubric); }
+.eh-satir output { font-variant-numeric: tabular-nums; min-width: 2.5em; text-align: right; }
+.eh-lejant { display: block; margin: 6px 0 0; padding: 0; cursor: default; }
+.eh-lejant:hover { background: none; }
+.eh-lejant-satir { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+.eh-panel-govde .elma-actions .elma-button { margin-top: 0; }
+.eh-blok { display: block; }
+.eh-dugme svg { display: block; }
+.eh-arac .eh-dugme.is-active { color: var(--elma-rubric); background: var(--background-modifier-hover); }

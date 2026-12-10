@@ -95,7 +95,7 @@ describe("render", () => {
   test("headings get ids; the elma-map block is a placeholder", () => {
     const h = html();
     assert.match(h, /<h2 id="h-section">Section<\/h2>/);
-    assert.match(h, /<div class="elma-map-placeholder"><p class="elma-map-placeholder-title">Map of Monsplana<\/p>/);
+    assert.match(h, /<div class="elma-map-placeholder"><p class="elma-map-placeholder-title">Map of Monsplana<\/p>.*href="#\/map\?p=Canon%2FTest%2FSyntax\.md">Open the map<\/a>/);
   });
 
   test("renders every fixture note without throwing", () => {

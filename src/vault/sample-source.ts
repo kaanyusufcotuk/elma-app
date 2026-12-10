@@ -2,7 +2,7 @@
 // reference/vault, so screens can be tried in a browser without a phone.
 import type { VaultSource } from "./index.ts";
 
-const texts = import.meta.glob("../../reference/vault/**/*.md", { query: "?raw", import: "default" });
+const texts = import.meta.glob(["../../reference/vault/**/*.md", "../../reference/vault/**/*.csv", "../../reference/vault/**/*.json"], { query: "?raw", import: "default" });
 const media = import.meta.glob(["../../reference/vault/**/*.png", "../../reference/vault/**/*.mp3"], {
   query: "?url",
   import: "default",

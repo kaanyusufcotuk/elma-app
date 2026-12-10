@@ -23,10 +23,17 @@ function yamlValue(value: PropValue, list: boolean): string {
  * goes before `aliases:` (as Elma Entry does). `list` writes an empty value as `[]`.
  */
 export function writeProp(text: string, key: string, value: PropValue, list = Array.isArray(value)): string {
+  return writeRawProp(text, key, yamlValue(value, list));
+}
+
+/**
+ * The same, with the YAML value as given: `[300, 812]` for a map position,
+ * whose numbers stay numbers; "" leaves the property empty (`key:`).
+ */
+export function writeRawProp(text: string, key: string, yaml: string): string {
   const m = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
   if (!m) throw new Error("This note has no properties block.");
   const nl = text.includes("\r\n") ? "\r\n" : "\n";
-  const yaml = yamlValue(value, list);
   const line = yaml ? `${key}: ${yaml}` : `${key}:`;
   const lines = m[1]!.split(/\r?\n/);
   const i = lines.findIndex((l) => l.startsWith(`${key}:`));

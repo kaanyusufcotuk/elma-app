@@ -16,6 +16,7 @@ Capacitor 9 (Android) + Vite + TypeScript, plain TS components and a small hash 
 | `android/` | The Android project Capacitor generated; the web build is copied into it by `npx cap sync android` |
 | `src/git/` | Sync (`sync.ts`, shared with the tests), the native plugin's bridge, isomorphic-git's file system and HTTP client |
 | `src/edit/` | Editing: property writes that keep every other line, form fields from templates, dated lists, new notes from templates, Elma Entry's commands |
+| `src/maps/` | Elma Map, ported: the elma-map settings, provinces, markers, period colouring and ruler (`model.ts`), and the touch map (`view.ts`) |
 | `src/entry/` | Elma Entry, ported: the infobox, image, epigraph, music dock, gallery and image viewer of Canon notes |
 | `src/vault/`, `src/render/` | Reading notes: frontmatter, links, the index and search; Markdown rendering with Obsidian's syntax |
 | `android/app/src/main/java/…/elma/` | `ElmaNativePlugin` (files, HTTP to files, clone, token), `TokenStore` (Android Keystore), `git/` (streamed shallow clone, pack unpacking: plain Java) |

@@ -5,6 +5,7 @@ import "../reference/theme/theme.css";
 import "./styles/app.css";
 import "./styles/note.css";
 import "./styles/entry.css";
+import "./styles/map.css";
 
 import { Router } from "./router.ts";
 import { followSystemTheme } from "./theme.ts";
@@ -19,6 +20,7 @@ import { claudeScreen } from "./screens/claude.ts";
 import { prScreen } from "./screens/pr.ts";
 import { propsScreen } from "./screens/props.ts";
 import { newNoteScreen } from "./screens/new-note.ts";
+import { mapScreen, mapsScreen } from "./screens/maps.ts";
 import { SECTIONS } from "./sections.ts";
 import { onVaultChange } from "./state.ts";
 
@@ -41,6 +43,8 @@ router.add("/claude", claudeScreen);
 router.add("/pr", prScreen);
 router.add("/props", propsScreen);
 router.add("/new", newNoteScreen);
+router.add("/maps", mapsScreen);
+router.add("/map", mapScreen);
 // The editor (CodeMirror) loads only when a note is edited.
 router.add("/edit", async (params) => (await import("./screens/editor.ts")).editorScreen(params));
 onVaultChange(() => {

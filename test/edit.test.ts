@@ -119,3 +119,12 @@ describe("templates", () => {
     assert.equal(newNotePath("Canon/People/", " Clara "), "Canon/People/Clara.md");
   });
 });
+
+describe("map positions", () => {
+  test("written as numbers, one line, as Elma Map writes them", async () => {
+    const { writeRawProp } = await import("../src/edit/props.ts");
+    const out = writeRawProp(clara, "map-location", "[300, 812]");
+    assert.match(out, /\nmap-location: \[300, 812\]\naliases: \[\]\n/);
+    assert.deepEqual(parseNote(out).data["map-location"], [300, 812]);
+  });
+});
