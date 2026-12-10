@@ -11,8 +11,10 @@ export interface VaultSource {
   readText(path: string): Promise<string>;
   /** A URL the WebView can load the file from (images, audio). */
   mediaUrl(path: string): string;
-  /** Writes a note (the phone's own edits); absent where the vault is read-only. */
+  /** Writes a note (the phone's own edits); absent where the vault is read-only. Creates folders as needed. */
   writeText?(path: string, text: string): Promise<void>;
+  /** Writes a file from the phone (a picture, a track) into the vault. */
+  writeBytes?(path: string, data: Uint8Array): Promise<void>;
 }
 
 /** Folders that hold no notes to read (vault.py's SKIP_DIRS). */
@@ -97,7 +99,10 @@ function propertyText(data: Props): string {
 
 export class VaultIndex {
   readonly notes: Note[] = [];
+  /** Files to read: everything outside .git, .obsidian, .claude, .trash and Templates. */
   readonly files: string[] = [];
+  /** Every file, Templates and .obsidian included (for templates and their configuration). */
+  readonly allFiles: string[] = [];
   private readonly byName = new Map<string, Note>();
   private readonly media = new Map<string, string>();
   private readonly backlinkMap = new Map<Note, Set<Note>>();
@@ -116,7 +121,9 @@ export class VaultIndex {
 
   static async build(source: VaultSource): Promise<VaultIndex> {
     const index = new VaultIndex(source);
-    const files = (await source.list()).filter((p) => !skipped(p)).sort((a, b) => a.localeCompare(b));
+    const all = (await source.list()).sort((a, b) => a.localeCompare(b));
+    index.allFiles.push(...all);
+    const files = all.filter((p) => !skipped(p));
     index.files.push(...files);
     const mdFiles = files.filter((p) => p.toLowerCase().endsWith(".md"));
     const texts = await Promise.all(mdFiles.map((p) => source.readText(p)));

@@ -15,6 +15,7 @@ Capacitor 9 (Android) + Vite + TypeScript, plain TS components and a small hash 
 | `src/` | The web app: `main.ts`, screens, styles |
 | `android/` | The Android project Capacitor generated; the web build is copied into it by `npx cap sync android` |
 | `src/git/` | Sync (`sync.ts`, shared with the tests), the native plugin's bridge, isomorphic-git's file system and HTTP client |
+| `src/edit/` | Editing: property writes that keep every other line, form fields from templates, dated lists, new notes from templates, Elma Entry's commands |
 | `src/entry/` | Elma Entry, ported: the infobox, image, epigraph, music dock, gallery and image viewer of Canon notes |
 | `src/vault/`, `src/render/` | Reading notes: frontmatter, links, the index and search; Markdown rendering with Obsidian's syntax |
 | `android/app/src/main/java/…/elma/` | `ElmaNativePlugin` (files, HTTP to files, clone, token), `TokenStore` (Android Keystore), `git/` (streamed shallow clone, pack unpacking: plain Java) |
@@ -46,6 +47,7 @@ Each one is there for a reason the plan names; nothing else is added without one
 | `js-yaml` | Note properties (frontmatter) |
 | `markdown-it` | Rendering notes; Obsidian's syntax is added in `src/render/markdown.ts` |
 | `minisearch` | Full-text search |
+| `@codemirror/*`, `@lezer/highlight` | The Markdown editor (CodeMirror 6): state, view, commands, language, Markdown and YAML modes, `[[` completion, highlighting with the theme's colours; loaded only when a note is edited |
 
 No Capacitor plugin is used for files, HTTP or the Keystore: the app's own small native plugin does all three (see `docs/PLAN.md`, Architecture).
 
