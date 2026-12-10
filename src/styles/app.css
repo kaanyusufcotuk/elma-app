@@ -284,10 +284,10 @@ a {
   overflow-wrap: anywhere;
 }
 
-.elma-group {
+.elma-type-group {
   border-bottom: 1px solid var(--elma-hairline);
 }
-.elma-group > summary {
+.elma-type-group > summary {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -296,31 +296,31 @@ a {
   cursor: pointer;
   list-style: none;
 }
-.elma-group > summary::-webkit-details-marker {
+.elma-type-group > summary::-webkit-details-marker {
   display: none;
 }
-.elma-group-title {
+.elma-type-group-title {
   font-family: var(--elma-display);
   text-transform: uppercase;
   letter-spacing: 0.13em;
   color: var(--h2-color);
 }
-.elma-group-title::before {
+.elma-type-group-title::before {
   content: "▸";
   display: inline-block;
   width: 1.1em;
   color: var(--text-faint);
   transition: transform 0.15s;
 }
-.elma-group[open] .elma-group-title::before {
+.elma-type-group[open] .elma-type-group-title::before {
   transform: rotate(90deg);
 }
-.elma-group-count {
+.elma-type-group-count {
   font-family: var(--elma-type);
   font-size: 0.8em;
   color: var(--text-faint);
 }
-.elma-group .elma-note-list {
+.elma-type-group .elma-note-list {
   padding-left: 1.1em;
   padding-bottom: 8px;
 }

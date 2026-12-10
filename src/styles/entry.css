@@ -1,0 +1,344 @@
+/*
+ * Elma Entry's styles (reference/plugins/elma-entry/styles.css), carried over
+ * for the phone: the same classes and theme variables; the infobox spans the
+ * screen above the text, and floats beside it on a wide screen (a tablet). The
+ * dock sits at the bottom of the screen; the viewer is for touch.
+ */
+
+/* The note's layout: infobox, then epigraph, then the text. */
+.elma-entry-float { margin: 0 0 1.6em; }
+@media (min-width: 700px) {
+  .elma-entry-float { float: right; clear: right; width: 340px; max-width: 48%; margin: 0 0 1.4em 1.8em; }
+  .elma-note-has-entry .markdown-rendered h2 { overflow: hidden; }
+}
+.elma-note-has-entry .elma-gallery { clear: both; }
+
+/* ---------------------------------------------------------------- Infobox: the catalogue card */
+.elma-infobox {
+  padding: 12px 14px 10px;
+  font-size: 0.9em;
+  line-height: 1.45;
+  background-color: var(--background-primary-alt);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 2px;
+  box-shadow: inset 0 3px 0 -2px var(--elma-rule, var(--background-modifier-border));
+}
+
+.elma-infobox-name {
+  font-family: var(--elma-display, var(--font-text));
+  font-size: 1.3em;
+  line-height: 1.2;
+  text-align: center;
+  padding-bottom: 0.2em;
+  border-bottom: 3px double var(--elma-rule, var(--background-modifier-border));
+}
+
+.elma-infobox-kind {
+  margin-top: 0.35em;
+  text-align: center;
+  font-family: var(--elma-display, var(--font-text));
+  font-size: 0.82em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.elma-infobox-image { margin: 0.7em 0 0.4em; text-align: center; }
+.elma-infobox-image img {
+  display: block;
+  max-width: 100%;
+  max-height: 380px;
+  margin: 0 auto;
+  border: 1px solid var(--elma-hairline, var(--background-modifier-border));
+}
+.elma-infobox-image img.elma-zoomable { cursor: zoom-in; }
+.elma-caption {
+  margin-top: 0.35em;
+  font-style: italic;
+  font-size: 0.92em;
+  color: var(--text-muted);
+}
+
+.elma-infobox-rows {
+  width: 100%;
+  margin: 0.6em 0 0.2em;
+  border-collapse: collapse;
+  font-size: 1em;
+}
+.elma-infobox-rows th,
+.elma-infobox-rows td {
+  padding: 0.32em 0.45em;
+  vertical-align: top;
+  border: none;
+  border-top: 1px solid var(--elma-hairline, var(--background-modifier-border));
+  background: transparent;
+}
+.elma-infobox-rows tr:first-child th,
+.elma-infobox-rows tr:first-child td { border-top: none; }
+.elma-infobox-rows th {
+  width: 34%;
+  text-align: left;
+  font-family: var(--elma-type, var(--font-monospace));
+  font-weight: 400;
+  font-size: 0.86em;
+  letter-spacing: 0.01em;
+  color: var(--text-muted);
+}
+.elma-value + .elma-value { margin-top: 0.15em; }
+.elma-note { font-size: 0.9em; color: var(--text-muted); }
+
+/* Group headings: a tinted band across the card */
+.elma-infobox-rows tr.elma-group th {
+  width: auto;
+  padding: 0.3em 0.45em 0.25em;
+  text-align: center;
+  font-family: var(--elma-display, var(--font-text));
+  font-size: 0.8em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-normal);
+  background: var(--elma-row, var(--background-secondary));
+  border-top: 1px solid var(--elma-rule, var(--background-modifier-border));
+  border-bottom: 1px solid var(--elma-hairline, var(--background-modifier-border));
+}
+.elma-infobox-rows tr.elma-group + tr th,
+.elma-infobox-rows tr.elma-group + tr td { border-top: none; }
+
+.elma-infobox-heading {
+  margin: 0.4em 0 0.3em;
+  padding-top: 0.45em;
+  border-top: 1px solid var(--elma-rule, var(--background-modifier-border));
+  text-align: center;
+  font-family: var(--elma-display, var(--font-text));
+  font-size: 0.82em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.elma-track { margin: 0 0 0.45em; }
+.elma-track-head { display: flex; align-items: baseline; gap: 0.5em; }
+.elma-track-play { flex: 1; text-decoration: none; }
+.elma-track-open { color: var(--text-faint); text-decoration: none; font-size: 0.9em; }
+.elma-track-open:hover { color: var(--text-accent); }
+.elma-track.is-playing .elma-track-play { font-style: italic; color: var(--text-accent); }
+.elma-track.is-playing .elma-track-play::after { content: "  · playing"; font-size: 0.85em; color: var(--text-faint); }
+
+/* ---------------------------------------------------------------- The dock: now playing */
+.elma-dock {
+  position: fixed;
+  right: 18px;
+  bottom: 38px;
+  z-index: var(--layer-popover, 30);
+  width: 340px;
+  max-width: calc(100vw - 36px);
+  padding: 6px 8px 8px;
+  font-family: var(--elma-serif, var(--font-text));
+  font-size: 0.85em;
+  background-color: var(--background-primary-alt);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 2px;
+  box-shadow: inset 0 3px 0 -2px var(--elma-rule, var(--background-modifier-border)), var(--shadow-l);
+}
+.elma-dock-head { display: flex; align-items: center; gap: 2px; }
+.elma-dock-title {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-style: italic;
+}
+.elma-dock-button { padding: 2px 6px; font-size: 1em; line-height: 1; }
+.elma-dock-body { margin-top: 6px; }
+.elma-dock-body iframe {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--elma-hairline, var(--background-modifier-border));
+  border-radius: 2px;
+}
+.elma-dock-body audio { display: block; width: 100%; height: 2.2em; }
+/* Folded: the player keeps playing out of sight. */
+.elma-dock.is-folded .elma-dock-body { height: 0; margin: 0; overflow: hidden; }
+
+.elma-missing { font-style: italic; color: var(--text-faint); }
+
+/* ---------------------------------------------------------------- Epigraph */
+/* Its top lines up with the infobox's top, its left edge with the text column. */
+.elma-epigraph {
+  margin: 0 0 1.8em 0;
+  padding: 0.15em 0 0.15em 1.1em;
+  border-left: 1px solid var(--blockquote-border-color, var(--elma-rule));
+  font-style: italic;
+  overflow: hidden;
+}
+.elma-epigraph-text p { margin: 0 0 0.4em; }
+.elma-epigraph-text p:last-child { margin-bottom: 0; }
+.elma-epigraph-source {
+  margin-top: 0.45em;
+  text-align: right;
+  font-style: normal;
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+  font-size: 0.92em;
+  color: var(--text-muted);
+}
+
+/* ---------------------------------------------------------------- Gallery: the end of the note */
+.elma-gallery { margin: 2.2em 0 1.2em; }
+.markdown-rendered h2.elma-gallery-heading { margin-top: 0; }
+.elma-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 18px 14px;
+  margin-top: 0.8em;
+}
+.elma-gallery-item { margin: 0; min-width: 0; }
+/* Each picture sits whole in a mount of one shape, so the rows line up. */
+.elma-gallery-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4 / 5;
+  padding: 7px;
+  background-color: var(--background-primary-alt);
+  border: 1px solid var(--elma-hairline, var(--background-modifier-border));
+  border-radius: 2px;
+  box-shadow: inset 0 3px 0 -2px var(--elma-rule, var(--background-modifier-border));
+  overflow: hidden;
+}
+.elma-gallery-frame img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  cursor: zoom-in;
+}
+.elma-gallery-frame .elma-missing { font-size: 0.85em; text-align: center; }
+.elma-gallery-caption {
+  margin-top: 0.4em;
+  font-style: italic;
+  font-size: 0.88em;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--text-muted);
+}
+/* ---------------------------------------------------------------- The image viewer */
+.elma-zoom {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-modal, 50);
+  display: flex;
+  flex-direction: column;
+  background: rgba(10, 9, 8, 0.88);
+  cursor: zoom-out;
+}
+.elma-zoom-stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 28px 28px 0;
+}
+.elma-zoom-stage img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  cursor: zoom-in;
+  user-select: none;
+  transform-origin: center center;
+  transition: transform 80ms ease-out;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+}
+.elma-zoom.is-zoomed .elma-zoom-stage img { cursor: grab; }
+.elma-zoom.is-zoomed .elma-zoom-stage img:active { cursor: grabbing; }
+.elma-zoom-bar {
+  padding: 10px 28px 14px;
+  text-align: center;
+  font-family: var(--elma-serif, var(--font-text));
+  font-size: 0.9em;
+  color: #e8e1d3;
+  cursor: default;
+}
+.elma-zoom-title { font-family: var(--elma-display, var(--font-text)); letter-spacing: 0.04em; }
+.elma-zoom-caption { font-style: italic; }
+.elma-zoom-hint { display: block; margin-top: 0.3em; font-size: 0.8em; opacity: 0.55; }
+.elma-zoom-count { opacity: 0.7; }
+/* Previous and next, at the sides of the window */
+.elma-zoom-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0.2em 0.45em 0.3em;
+  font-size: 2.6em;
+  line-height: 1;
+  color: #e8e1d3;
+  opacity: 0.5;
+  cursor: pointer;
+  user-select: none;
+}
+.elma-zoom-arrow:hover { opacity: 1; }
+.elma-zoom-arrow.is-prev { left: 6px; }
+.elma-zoom-arrow.is-next { right: 6px; }
+
+/* ---------------------------------------------------------------- Phone adjustments */
+/* Tap targets of at least 44px in the music list. */
+.elma-track-head { min-height: 44px; align-items: center; }
+.elma-track-open { padding: 10px 4px 10px 12px; }
+
+/* The dock spans the bottom of the screen, above the gesture bar. */
+.elma-dock {
+  left: calc(10px + env(safe-area-inset-left, 0px));
+  right: calc(10px + env(safe-area-inset-right, 0px));
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  width: auto;
+  max-width: 620px;
+  margin: 0 auto;
+}
+.elma-dock-button {
+  min-width: 40px;
+  min-height: 40px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1.1em;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+/* While a track plays, the page ends above the dock. */
+body.has-elma-dock .elma-screen { padding-bottom: calc(260px + env(safe-area-inset-bottom, 0px)); }
+
+/* The viewer: its own close button, larger arrows, room for the system bars. */
+.elma-zoom { touch-action: none; background: rgba(10, 9, 8, 0.95); }
+.elma-zoom-stage { padding: calc(52px + env(safe-area-inset-top, 0px)) 8px 0; }
+.elma-zoom-stage img { transition: none; }
+.elma-zoom-bar { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+.elma-zoom-close {
+  position: absolute;
+  top: calc(6px + env(safe-area-inset-top, 0px));
+  right: 6px;
+  width: 48px;
+  height: 48px;
+  font-size: 2em;
+  line-height: 1;
+  color: #e8e1d3;
+  background: transparent;
+  border: none;
+  opacity: 0.8;
+}
+.elma-zoom-arrow { border: none; background: transparent; min-width: 44px; min-height: 64px; }
+
+@media (max-width: 700px) {
+  .elma-gallery-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+}
+
+/* Links to notes not yet written, as in the text (the infobox is outside .markdown-rendered). */
+.elma-infobox a.is-unresolved,
+.elma-epigraph a.is-unresolved,
+.elma-caption a.is-unresolved {
+  color: var(--link-unresolved-color);
+  text-decoration: underline dotted;
+  text-decoration-color: var(--link-unresolved-decoration-color);
+  text-underline-offset: 3px;
+}

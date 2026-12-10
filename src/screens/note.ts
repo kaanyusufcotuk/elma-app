@@ -5,6 +5,8 @@ import { headingId, noteHref } from "../links.ts";
 import { renderBody, renderProperties } from "../render/markdown.ts";
 import { vault } from "../state.ts";
 import { typeLabel } from "../vault/index.ts";
+import { entryOf, hasEntry } from "../entry/model.ts";
+import { epigraph, gallery, infobox } from "../entry/view.ts";
 
 /** Back through the WebView history when there is somewhere to go back to. */
 function backButton(): HTMLAnchorElement {
@@ -22,7 +24,7 @@ export async function noteScreen(params: URLSearchParams): Promise<HTMLElement> 
   const index = await vault();
   const path = params.get("p") ?? "";
   const note = index?.byPath(path);
-  const screen = h("main", { class: "elma-screen elma-note" }, backButton());
+  const screen = h("main", { class: "elma-screen elma-note-screen" }, backButton());
   if (!index || !note) {
     screen.append(notice("Note not found", h("p", {}, `There is no note at ${path || "this address"} in the vault on this phone.`)));
     return screen;
@@ -34,13 +36,24 @@ export async function noteScreen(params: URLSearchParams): Promise<HTMLElement> 
     h("h1", { class: "inline-title" }, note.title),
   );
   if (note.error) screen.append(notice("Properties could not be read", h("p", {}, note.error)));
-  const props = renderProperties(note, index);
+  // Canon notes get Elma Entry's header, which lists the properties itself;
+  // other notes keep the plain properties card.
+  const entry = hasEntry(note) ? entryOf(note, index) : null;
+  const props = entry ? "" : renderProperties(note, index);
+  if (entry) {
+    screen.classList.add("elma-note-has-entry");
+    screen.append(h("div", { class: "elma-entry-float" }, infobox(entry, note, index)));
+    const ep = epigraph(entry, note, index);
+    if (ep) screen.append(ep);
+  }
   if (props) {
     const box = h("details", { class: "elma-properties-box" }, h("summary", {}, "Properties"));
     box.append(rendered("div", "elma-properties-wrap", props));
     screen.append(box);
   }
   screen.append(rendered("div", "markdown-rendered elma-note-body", renderBody(note, index)));
+  const pictures = entry ? gallery(entry) : null;
+  if (pictures) screen.append(pictures);
 
   const backlinks = index.backlinks(note);
   if (backlinks.length) {
