@@ -502,3 +502,150 @@ a {
   gap: 10px;
   padding: 6px 0;
 }
+
+/* ============================================================ Questions, drafts, Claude */
+.elma-entry-count:empty { display: none; }
+.elma-entry-count {
+  font-family: var(--elma-type);
+  font-size: 0.78em;
+  color: var(--elma-rubric);
+}
+
+.elma-question-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 8px;
+}
+.elma-question {
+  padding: 12px 0 16px;
+  border-bottom: 1px solid var(--elma-hairline);
+}
+.elma-question:last-child { border-bottom: none; }
+.elma-question-state {
+  margin: 0 0 0.3em;
+  font-family: var(--elma-display);
+  font-size: 0.7em;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--text-faint);
+}
+.elma-question.is-answered .elma-question-state { color: var(--elma-rubric); }
+.elma-question-text {
+  margin: 0 0 0.7em;
+  font-size: 0.95em;
+  overflow-wrap: anywhere;
+}
+.elma-question-text code {
+  font-family: var(--elma-type);
+  font-size: 0.86em;
+}
+.elma-question-text a.is-unresolved { color: var(--link-unresolved-color); text-decoration: underline dotted; }
+.elma-draft-title { margin: 0 0 0.4em; font-size: 1.05em; }
+.elma-draft-text > summary {
+  padding: 6px 0;
+  font-size: 0.88em;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.elma-draft-text .markdown-rendered { font-size: 0.92em; margin-bottom: 0.8em; }
+textarea.elma-answer {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  font: inherit;
+  color: var(--text-normal);
+  background: var(--background-primary-alt);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 2px;
+  resize: vertical;
+}
+textarea.elma-answer:focus { outline: none; border-color: var(--background-modifier-border-focus); }
+.elma-save-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+.elma-save-status {
+  font-family: var(--elma-type);
+  font-size: 0.78em;
+  color: var(--text-muted);
+}
+
+.elma-handoff {
+  padding: 10px 0 12px;
+  border-bottom: 1px solid var(--elma-hairline);
+}
+.elma-handoff-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.elma-handoff-button { flex: 0 0 auto; }
+.elma-handoff-summary {
+  font-size: 0.86em;
+  color: var(--text-muted);
+}
+.elma-handoff-status p { margin: 0.4em 0 0; }
+.elma-handoff-request > summary {
+  padding: 6px 0 0;
+  font-size: 0.8em;
+  color: var(--text-faint);
+  cursor: pointer;
+}
+.elma-handoff-request code {
+  font-family: var(--elma-type);
+  font-size: 0.84em;
+  overflow-wrap: anywhere;
+}
+.elma-link-button {
+  padding: 8px 0;
+  min-height: 40px;
+  font: inherit;
+  font-size: 0.86em;
+  color: var(--link-color);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.elma-note-claude .elma-handoff:last-child { border-bottom: none; }
+
+.elma-files { margin-bottom: 1.4em; }
+.elma-file { border-bottom: 1px solid var(--elma-hairline); }
+.elma-file > summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 0;
+  min-height: 48px;
+  cursor: pointer;
+}
+.elma-file-name {
+  font-family: var(--elma-type);
+  font-size: 0.86em;
+  overflow-wrap: anywhere;
+}
+.elma-file-meta {
+  font-size: 0.78em;
+  color: var(--text-faint);
+}
+.elma-diff {
+  margin: 0 0 12px;
+  padding: 8px 0;
+  max-height: 60vh;
+  overflow: auto;
+  font-family: var(--elma-type);
+  font-size: 0.74em;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--background-primary-alt);
+  border: 1px solid var(--elma-hairline);
+}
+.elma-diff span { display: block; padding: 0 8px; }
+.elma-diff .is-add { background: rgba(78, 110, 74, 0.16); }
+.elma-diff .is-del { background: rgba(138, 52, 38, 0.14); }
+.elma-diff .is-hunk { color: var(--text-faint); }
+.elma-pr-actions { margin: 0.6em 0 1em; }
+.elma-pr-body { font-size: 0.92em; }

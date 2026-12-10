@@ -36,6 +36,15 @@
         </provider>
     </application>
 
+    <!-- Android 11+ shows an app to others only if they name it: the Claude app, for hand-offs. -->
+    <queries>
+        <package android:name="com.anthropic.claude" />
+        <intent>
+            <action android:name="android.intent.action.SEND" />
+            <data android:mimeType="text/plain" />
+        </intent>
+    </queries>
+
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />

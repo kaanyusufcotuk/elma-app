@@ -70,16 +70,46 @@ export const nativeHttp: HttpClient = {
   },
 };
 
-/** GET a GitHub API URL and parse its JSON (the token is added natively). */
-export async function gitHubApi<T>(path: string): Promise<T> {
-  const res = await nativeRequest(`https://api.github.com${path}`, "GET", {
+export class GitHubError extends Error {
+  readonly status: number;
+
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+/** Calls the GitHub REST API (the token is added natively) and parses its JSON reply. */
+export async function gitHubApi<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+  const headers: Record<string, string> = {
     Accept: "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28",
-  });
+  };
+  let body: Uint8Array | undefined;
+  if (init.body !== undefined) {
+    headers["Content-Type"] = "application/json";
+    body = new TextEncoder().encode(JSON.stringify(init.body));
+  }
+  const res = await nativeRequest(`https://api.github.com${path}`, init.method ?? "GET", headers, body);
   const chunks: Uint8Array[] = [];
   for await (const c of res.body) chunks.push(c);
   const text = new TextDecoder().decode(await new Blob(chunks as BlobPart[]).arrayBuffer());
-  if (res.status === 401) throw new Error("GitHub refused the token (401). It may be mistyped, expired or revoked.");
-  if (res.status >= 400) throw new Error(`GitHub API ${path}: HTTP ${res.status}`);
-  return JSON.parse(text) as T;
+  if (res.status === 401) throw new GitHubError(401, "GitHub refused the token (401). It may be mistyped, expired or revoked.");
+  if (res.status >= 400) {
+    let message = "";
+    try {
+      message = (JSON.parse(text) as { message?: string }).message ?? "";
+    } catch {
+      // not JSON
+    }
+    throw new GitHubError(res.status, `GitHub: ${message || `HTTP ${res.status}`}`);
+  }
+  return (text ? JSON.parse(text) : null) as T;
+}
+
+/** GitHub's GraphQL API, for what the REST API needs PATCH for (HttpURLConnection has no PATCH). */
+export async function gitHubGraphql<T>(query: string, variables: Record<string, unknown>): Promise<T> {
+  const res = await gitHubApi<{ data?: T; errors?: { message: string }[] }>("/graphql", { method: "POST", body: { query, variables } });
+  if (res.errors?.length) throw new Error(`GitHub: ${res.errors.map((e) => e.message).join("; ")}`);
+  return res.data as T;
 }

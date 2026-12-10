@@ -38,6 +38,7 @@ export interface ElmaNativePlugin {
   }): Promise<NativeResponse>;
   clone(o: { url: string; branch: string; dir: string }): Promise<{ head: string; files: number }>;
   explodePacks(o: { gitdir: string }): Promise<{ packs: number }>;
+  share(o: { text: string; title?: string }): Promise<{ target: "claude" | "chooser" }>;
   setToken(o: { token: string }): Promise<void>;
   hasToken(): Promise<{ value: boolean }>;
   clearToken(): Promise<void>;

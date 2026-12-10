@@ -17,6 +17,7 @@ An Android app that shows the vault as Obsidian shows it with the Elma plugins, 
 | Look | Elma theme (`.obsidian/themes/Elma/theme.css`) |
 | Users | The author only |
 | Phone commit identity (2026-12-10, milestone 2) | The GitHub account the token belongs to: its profile name (or login) and its private no-reply email `<id>+<login>@users.noreply.github.com`, read once with the token |
+| Merging Claude's results from the phone (2026-12-10, milestone 4) | Squash merge (one commit on `main` per pull request, titled with its title), then the `claude/…` branch is deleted |
 | Phone commit marker (2026-12-10, milestone 2) | The subject stays exactly as Elma Sync writes it (`Vault sync (2026-12-10 14:05): Clara`); the commit body adds `Synced from the Elma app (phone).` |
 
 ## What the vault holds today
@@ -79,4 +80,5 @@ Elma theme colours, fonts and callout styles carried over from `theme.css`.
 - **Vault access from cloud sessions:** a session on `elma-app` clones only that repository. Its `reference/` folder holds copies of what the app ports or reads (the three Elma plugins' `main.js` and `styles.css`, `theme.css`, Templater's `data.json`, `Templates/`, one map folder, a handful of notes as test fixtures), refreshed when the plugins change. `elma-app` stays private for that reason.
 - **Map colouring on the phone:** view only in the plan; painting provinces could come later.
 - **Resolving a conflict made on the phone:** on a conflict the phone keeps its commit and pushes nothing, as agreed, but then the PC and Claude cannot see that commit. To settle before milestone 5 (editing), when phone edits begin: for example a button that pushes the phone's commit to a `phone/conflict-<date>` branch (never `main`) for Claude to merge, or choosing per file on the phone.
-- **Share sheet to the Claude app:** to be tested early (milestone 4) — whether a shared request opens a Code session on `elma`, or only a chat; if only a chat, the app copies the request and opens the Claude app.
+- **Share sheet to the Claude app:** milestone 4 sends each request straight to the Claude app (package `com.anthropic.claude`) with Android's share intent, or through the share sheet if that app is not found, and always shows the request with a Copy button. Still to learn on the phone: whether a shared request opens a Code session on `elma` or only a chat; if only a chat, the author pastes the copied request into a Code session.
+- **Questionnaires** (`Questions/Questionnaires/`) are not listed by the Questions screen yet, which lists the `- [ ]` questions in `Questions/*.md` as `vault.py questions` does.

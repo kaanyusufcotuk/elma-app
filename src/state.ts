@@ -42,9 +42,10 @@ export function vault(): Promise<VaultIndex | null> {
   return indexPromise;
 }
 
-export function reloadVault(): void {
+/** Rebuilds the index on next use; `redraw` also redraws the screen (after a sync, not after the phone's own edits). */
+export function reloadVault(redraw = true): void {
   indexPromise = undefined;
-  for (const fn of listeners) fn();
+  if (redraw) for (const fn of listeners) fn();
 }
 
 export function onVaultChange(fn: () => void): void {
@@ -78,4 +79,18 @@ export function setLastSync(s: LastSync): void {
   } catch {
     // Storage unavailable: the screen simply shows no history.
   }
+}
+
+/**
+ * The phone's own edits to a note: reads the file as it is now, applies
+ * `change`, writes it, and rebuilds the index. The next Sync commits it.
+ */
+export async function editNote(path: string, change: (text: string) => string): Promise<void> {
+  const index = await vault();
+  if (!index?.source.writeText) throw new Error("The vault on this phone cannot be edited.");
+  const before = await index.source.readText(path);
+  const after = change(before);
+  if (after !== before) await index.source.writeText(path, after);
+  // The screen keeps what is typed in its other fields; it shows the new state when next drawn.
+  reloadVault(false);
 }
