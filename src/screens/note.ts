@@ -7,6 +7,8 @@ import { vault } from "../state.ts";
 import { typeLabel } from "../vault/index.ts";
 import { entryOf, hasEntry } from "../entry/model.ts";
 import { epigraph, gallery, infobox } from "../entry/view.ts";
+import { noteHandOffs } from "../claude/handoff.ts";
+import { handOffButton } from "../claude/send.ts";
 
 /** Back through the WebView history when there is somewhere to go back to. */
 function backButton(): HTMLAnchorElement {
@@ -54,6 +56,16 @@ export async function noteScreen(params: URLSearchParams): Promise<HTMLElement> 
   screen.append(rendered("div", "markdown-rendered elma-note-body", renderBody(note, index)));
   const pictures = entry ? gallery(entry) : null;
   if (pictures) screen.append(pictures);
+
+  // Hand-offs for this note.
+  screen.append(
+    h(
+      "details",
+      { class: "elma-more elma-note-claude" },
+      h("summary", {}, "Ask Claude about this note"),
+      ...noteHandOffs(note.path).map((ho) => handOffButton(ho)),
+    ),
+  );
 
   const backlinks = index.backlinks(note);
   if (backlinks.length) {

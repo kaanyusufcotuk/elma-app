@@ -10,11 +10,15 @@ const media = import.meta.glob(["../../reference/vault/**/*.png", "../../referen
 });
 const PREFIX = "../../reference/vault/";
 
+/** Edits made in the browser, kept in memory until the page reloads. */
+const edits = new Map<string, string>();
+
 export function sampleSource(): VaultSource {
   const strip = (k: string): string => k.slice(PREFIX.length);
   return {
     list: async () => [...Object.keys(texts), ...Object.keys(media)].map(strip),
-    readText: async (path) => (await texts[PREFIX + path]!()) as string,
+    readText: async (path) => edits.get(path) ?? ((await texts[PREFIX + path]!()) as string),
+    writeText: async (path, text) => void edits.set(path, text),
     mediaUrl: (path) => (media[PREFIX + path] as string | undefined) ?? "",
   };
 }

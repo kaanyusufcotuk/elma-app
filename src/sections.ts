@@ -25,13 +25,11 @@ export const SECTIONS: readonly Section[] = [
     path: "/questions",
     title: "Questions and drafts",
     summary: "Open questions to answer and drafts awaiting a decision.",
-    milestone: 4,
   },
   {
     path: "/claude",
     title: "Claude",
     summary: "Hand vault work to the Claude app and review its results.",
-    milestone: 4,
   },
   {
     path: "/sync",

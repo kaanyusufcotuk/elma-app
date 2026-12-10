@@ -11,6 +11,8 @@ export interface VaultSource {
   readText(path: string): Promise<string>;
   /** A URL the WebView can load the file from (images, audio). */
   mediaUrl(path: string): string;
+  /** Writes a note (the phone's own edits); absent where the vault is read-only. */
+  writeText?(path: string, text: string): Promise<void>;
 }
 
 /** Folders that hold no notes to read (vault.py's SKIP_DIRS). */
@@ -28,6 +30,8 @@ export interface Note {
   data: Props;
   error: string | null;
   body: string;
+  /** The whole file as read. */
+  raw: string;
   type: string;
   aliases: string[];
   headings: Heading[];
@@ -148,6 +152,7 @@ export class VaultIndex {
       data,
       error: parsed.error,
       body: parsed.body,
+      raw: source,
       type: typeof data.type === "string" && data.type ? data.type : "",
       aliases,
       headings: headingsOf(parsed.body),

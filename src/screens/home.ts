@@ -2,6 +2,7 @@ import { h } from "../dom.ts";
 import { href } from "../router.ts";
 import { SECTIONS } from "../sections.ts";
 import { lastSync, vault } from "../state.ts";
+import { pending } from "../vault/questions.ts";
 
 export function homeScreen(): HTMLElement {
   const entries = SECTIONS.map((section, i) =>
@@ -17,6 +18,7 @@ export function homeScreen(): HTMLElement {
           { class: "elma-entry-text" },
           h("span", { class: "elma-entry-title" }, section.title),
           h("span", { class: "elma-entry-summary" }, section.summary),
+          h("span", { class: "elma-entry-count", "data-count-for": section.path }),
         ),
       ),
     ),
@@ -29,6 +31,14 @@ export function homeScreen(): HTMLElement {
         colophon.textContent = "No vault on this phone yet. Open Sync to connect to GitHub.";
         return;
       }
+      // Waiting for Claude: answers and decisions, next to Questions and to Claude's "Process answers".
+      const p = pending(index);
+      const ready = p.answered + p.decided;
+      const counts: Record<string, string> = {
+        "/questions": [p.open && `${p.open} open`, ready && `${ready} to process`].filter(Boolean).join(" · "),
+        "/claude": ready ? `Process answers: ${ready} waiting` : "",
+      };
+      for (const el of screen.querySelectorAll<HTMLElement>("[data-count-for]")) el.textContent = counts[el.dataset.countFor!] ?? "";
       const last = lastSync();
       const synced = last ? ` · ${last.ok ? "synced" : "sync stopped"} ${new Date(last.at).toLocaleDateString(undefined, { day: "numeric", month: "short" })}` : "";
       colophon.textContent = `${index.notes.length} notes${synced}`;
@@ -37,7 +47,7 @@ export function homeScreen(): HTMLElement {
       colophon.textContent = `The vault could not be read: ${e.message}`;
     });
 
-  return h(
+  const screen = h(
     "main",
     { class: "elma-screen elma-home" },
     h(
@@ -51,6 +61,7 @@ export function homeScreen(): HTMLElement {
     h("hr", { class: "elma-ornament" }),
     colophon,
   );
+  return screen;
 }
 
 function toRoman(n: number): string {

@@ -1,6 +1,6 @@
 // The vault clone in the app's storage, as a VaultSource.
 import git from "isomorphic-git";
-import { nativeFs, readBytes } from "../git/native-fs.ts";
+import { nativeFs, readBytes, writeBytes } from "../git/native-fs.ts";
 import { fileUrl, storageRoot } from "../git/native.ts";
 import { VAULT_DIR } from "../config.ts";
 import type { VaultSource } from "./index.ts";
@@ -13,5 +13,6 @@ export async function nativeSource(): Promise<VaultSource> {
     list: () => git.listFiles({ fs: nativeFs, dir: `/${VAULT_DIR}` }),
     readText: async (path) => decoder.decode(await readBytes(`${VAULT_DIR}/${path}`)),
     mediaUrl: (path) => fileUrl(root, `${VAULT_DIR}/${path}`),
+    writeText: (path, text) => writeBytes(`${VAULT_DIR}/${path}`, new TextEncoder().encode(text)),
   };
 }

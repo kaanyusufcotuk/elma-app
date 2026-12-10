@@ -1,5 +1,6 @@
 package com.kaanyusufcotuk.elma;
 
+import android.content.Intent;
 import android.util.Base64;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -250,6 +251,40 @@ public class ElmaNativePlugin extends Plugin {
                 fail(call, e);
             }
         });
+    }
+
+    // ------------------------------------------------------------- share
+
+    /** The Claude app's package, for sending it a hand-off directly. */
+    private static final String CLAUDE_PACKAGE = "com.anthropic.claude";
+
+    /**
+     * Sends text through Android's share sheet: straight to the Claude app when
+     * it is installed (and accepts shared text), otherwise through the chooser.
+     */
+    @PluginMethod
+    public void share(PluginCall call) {
+        String text = call.getString("text", "");
+        Intent send = new Intent(Intent.ACTION_SEND);
+        send.setType("text/plain");
+        send.putExtra(Intent.EXTRA_TEXT, text);
+        Intent direct = new Intent(send).setPackage(CLAUDE_PACKAGE);
+        JSObject r = new JSObject();
+        try {
+            if (direct.resolveActivity(getContext().getPackageManager()) != null) {
+                direct.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(direct);
+                r.put("target", "claude");
+            } else {
+                Intent chooser = Intent.createChooser(send, call.getString("title", "Send to Claude"));
+                chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(chooser);
+                r.put("target", "chooser");
+            }
+            call.resolve(r);
+        } catch (Exception e) {
+            call.reject("Could not open the share sheet: " + e.getMessage(), "EIO");
+        }
     }
 
     // ------------------------------------------------------------- token

@@ -284,6 +284,11 @@ export function renderBody(note: Note, index: VaultIndex): string {
   return markdown().render(stripComments(note.body), { index, note, depth: 0 } satisfies RenderEnv);
 }
 
+/** Markdown that is not a note (a pull request's description); links resolve against the vault. */
+export function renderMarkdown(src: string, index: VaultIndex): string {
+  return markdown().render(stripComments(src), { index, depth: 0 } satisfies RenderEnv);
+}
+
 /** Inline Markdown (a property value) as HTML: links work, blocks do not. */
 export function renderInline(text: string, index: VaultIndex, note?: Note): string {
   return markdown().renderInline(text, { index, note, depth: 0 } satisfies RenderEnv);

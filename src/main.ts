@@ -14,6 +14,9 @@ import { browseScreen } from "./screens/browse.ts";
 import { noteScreen } from "./screens/note.ts";
 import { missingScreen } from "./screens/missing.ts";
 import { syncScreen } from "./screens/sync.ts";
+import { questionsScreen } from "./screens/questions.ts";
+import { claudeScreen } from "./screens/claude.ts";
+import { prScreen } from "./screens/pr.ts";
 import { SECTIONS } from "./sections.ts";
 import { onVaultChange } from "./state.ts";
 
@@ -31,6 +34,9 @@ router.add("/search", browseScreen);
 router.add("/note", noteScreen);
 router.add("/missing", missingScreen);
 router.add("/sync", syncScreen);
+router.add("/questions", questionsScreen);
+router.add("/claude", claudeScreen);
+router.add("/pr", prScreen);
 onVaultChange(() => {
   // A sync changed the vault: redraw what is on screen, except Sync itself.
   if (!location.hash.startsWith("#/sync")) router.refresh();
