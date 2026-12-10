@@ -52,10 +52,13 @@ jobs:
           ELMA_VERSION_CODE: ${{ github.run_number }}
         run: ./gradlew --no-daemon assembleDebug
 
+      # Named after the commit shown on the PR (not GitHub's merge commit).
       - name: Name the APK
         id: apk
+        env:
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          name="elma-debug-${GITHUB_SHA::7}.apk"
+          name="elma-debug-${COMMIT::7}.apk"
           mv android/app/build/outputs/apk/debug/app-debug.apk "$name"
           echo "name=$name" >> "$GITHUB_OUTPUT"
 
